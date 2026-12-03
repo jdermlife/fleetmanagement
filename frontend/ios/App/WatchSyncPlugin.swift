@@ -48,9 +48,17 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
-        print("[WatchSyncPlugin] Snapshot keys: \(Array(snapshot.keys).sorted())")
+        let mergedSnapshot: [String: Any]
+        do {
+            mergedSnapshot = try mergeWithStoredSnapshot(snapshot)
+        } catch {
+            call.reject("Unable to merge Watch snapshot: \(error.localizedDescription)")
+            return
+        }
 
-        if let creditHealth = snapshot["creditHealth"] as? [String: Any] {
+        print("[WatchSyncPlugin] Snapshot keys: \(Array(mergedSnapshot.keys).sorted())")
+
+        if let creditHealth = mergedSnapshot["creditHealth"] as? [String: Any] {
             print("[WatchSyncPlugin] Credit Health keys: \(Array(creditHealth.keys).sorted())")
             print("[WatchSyncPlugin] Credit Score: \(String(describing: creditHealth["creditScore"]))")
         } else {
@@ -67,7 +75,7 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
 
             let data =
                 try JSONSerialization.data(
-                    withJSONObject: snapshot,
+                    withJSONObject: mergedSnapshot,
                     options: []
                 )
 
@@ -95,7 +103,7 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
         // ---------------------------------------------------------
 
         guard let cleanSnapshot =
-            sanitizeForWatchConnectivity(snapshot)
+            sanitizeForWatchConnectivity(mergedSnapshot)
             as? [String: Any]
         else {
 
@@ -105,7 +113,6 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
 
             return
         }
-
 
         guard WCSession.isSupported() else {
 
@@ -191,6 +198,34 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
             "saved": true,
             "sent": true
         ])
+    }
+
+    private func mergeWithStoredSnapshot(
+        _ incoming: [String: Any]
+    ) throws -> [String: Any] {
+        let defaults = UserDefaults(suiteName: appGroup)
+        var merged: [String: Any] = [:]
+
+        if let savedData = defaults?.data(forKey: snapshotKey),
+           let saved = try JSONSerialization.jsonObject(
+               with: savedData,
+               options: []
+           ) as? [String: Any] {
+            merged = saved
+        }
+
+        for (key, incomingValue) in incoming {
+            if let incomingSection = incomingValue as? [String: Any],
+               let existingSection = merged[key] as? [String: Any] {
+                merged[key] = existingSection.merging(incomingSection) {
+                    _, newValue in newValue
+                }
+            } else {
+                merged[key] = incomingValue
+            }
+        }
+
+        return merged
     }
 
 

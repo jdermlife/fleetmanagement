@@ -9,6 +9,7 @@ import SelectedProfileIdCard from '../../components/profile/SelectedProfileIdCar
 import WorkflowVoiceGuidedEntry from '../../components/profile/WorkflowVoiceGuidedEntry';
 import { useLoanApplicationsMetrics } from '../../hooks/useLoanApplicationsMetrics';
 import { useSelectedAnalysisEntity } from '../../hooks/useSelectedAnalysisEntity';
+import { WatchSync } from '../../native/watchSync';
 import { computeBillPaymentHealthScore } from './billPaymentHealthEngine';
 import { buildBillReminderSnapshot } from './liveTrackerMetrics';
 import BillDueDateHeatMap from './BillDueDateHeatMap';
@@ -354,7 +355,7 @@ export default function BillReminderPage() {
     setIsBaselineAllocationFixed(draft.isBaselineAllocationFixed ?? false);
   }, []);
 
-  useAutosaveDraft({
+  const { isHydrated } = useAutosaveDraft({
     scope: 'bill-reminder',
     entityKey: entityKey || 'identity-pending',
     value: autosaveValue,
@@ -857,6 +858,41 @@ export default function BillReminderPage() {
       netVariance: actualTotal - setupTotal,
     };
   }, [varianceRows]);
+
+  useEffect(() => {
+    if (!isHydrated) {
+      return;
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      void WatchSync.updateSnapshot({
+        snapshot: {
+          updatedAt: new Date().toISOString(),
+          bills: {
+            total: setupVsActualTotals.setupTotal,
+            paid: setupVsActualTotals.actualTotal,
+            outstanding: Math.max(
+              0,
+              setupVsActualTotals.setupTotal - setupVsActualTotals.actualTotal,
+            ),
+            trend: [],
+          },
+          billCalendar: {
+            snapshotMonth: (periodStart || new Date().toISOString()).slice(0, 7),
+          },
+        },
+      }).catch((error) => {
+        console.error('[WatchSync] Failed to publish bill totals', error);
+      });
+    }, 700);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    isHydrated,
+    periodStart,
+    setupVsActualTotals.actualTotal,
+    setupVsActualTotals.setupTotal,
+  ]);
 
   const topVarianceRows = useMemo(() => {
     return varianceRows

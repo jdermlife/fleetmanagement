@@ -1,5 +1,6 @@
 import UIKit
 import Capacitor
+import SwiftUI
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -16,8 +17,27 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
 
-        // Use our Capacitor view controller to register custom native plugins.
-        window?.rootViewController = FinancialHealthViewController()
+        let coordinator = NativeDashboardCoordinator()
+        let dashboard = UIHostingController(
+            rootView: NativeDashboardView {
+                coordinator.openFullApp()
+            }
+        )
+        dashboard.title = "Dashboard"
+
+        let navigationController = UINavigationController(
+            rootViewController: dashboard
+        )
+        navigationController.navigationBar.prefersLargeTitles = false
+        navigationController.navigationBar.tintColor = UIColor(
+            red: 0.72,
+            green: 0.51,
+            blue: 0.04,
+            alpha: 1
+        )
+        coordinator.navigationController = navigationController
+
+        window?.rootViewController = navigationController
 
         window?.makeKeyAndVisible()
 

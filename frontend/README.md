@@ -88,6 +88,19 @@ Native project locations:
 - Android: `frontend/android`
 - iOS: `frontend/ios`
 
+### Native iOS Dashboard
+
+The iPhone app opens to a SwiftUI dashboard before the Capacitor application. Face ID
+or Touch ID is required before locally cached financial values are shown. The dashboard
+contains the overall Financial Health ring, budget utilization, bill totals and late
+payment status, and In A Glance metrics. **Open Full App** navigates to the existing
+Capacitor application, and returning takes the user back to the native dashboard.
+
+Dashboard values come from the latest app-group snapshot created by authenticated
+financial workflows in the full app. Partial updates are merged so one workflow does
+not erase values published by another. The dashboard locks again when the app enters
+the background.
+
 ### iOS Receipt Scanning
 
 The native iOS app can scan receipts from Budget & Expense Tracker Step 3. VisionKit
