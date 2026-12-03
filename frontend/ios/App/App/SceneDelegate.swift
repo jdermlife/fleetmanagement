@@ -66,5 +66,8 @@ class FinancialHealthViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(
             ReceiptScannerPlugin()
         )
+        bridge?.registerPluginInstance(
+            FinancialThresholdNotificationsPlugin()
+        )
     }
 }

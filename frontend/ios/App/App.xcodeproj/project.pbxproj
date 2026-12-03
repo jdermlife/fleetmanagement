@@ -20,6 +20,7 @@
 		CFC74E7430728F24009C8B40 /* WatchSyncPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7230728F24009C8B40 /* WatchSyncPlugin.swift */; };
 		CFC74E7630830000009C8B40 /* PromotedPurchasesPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7530830000009C8B40 /* PromotedPurchasesPlugin.swift */; };
 		CFC74E7830831000009C8B40 /* ReceiptScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */; };
+		CFC74E7A30832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -64,6 +65,7 @@
 		CFC74E7230728F24009C8B40 /* WatchSyncPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSyncPlugin.swift; sourceTree = "<group>"; };
 		CFC74E7530830000009C8B40 /* PromotedPurchasesPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromotedPurchasesPlugin.swift; sourceTree = "<group>"; };
 		CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerPlugin.swift; sourceTree = "<group>"; };
+		CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialThresholdNotificationsPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -92,6 +94,7 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */,
 				CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */,
 				CFC74E7530830000009C8B40 /* PromotedPurchasesPlugin.swift */,
 				CFC74E7230728F24009C8B40 /* WatchSyncPlugin.swift */,
@@ -265,6 +268,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				CFC74E7630830000009C8B40 /* PromotedPurchasesPlugin.swift in Sources */,
 				CFC74E7830831000009C8B40 /* ReceiptScannerPlugin.swift in Sources */,
+				CFC74E7A30832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift in Sources */,
 				CFC74E7430728F24009C8B40 /* WatchSyncPlugin.swift in Sources */,
 				CFC74E58306FC0A9009C8B40 /* SceneDelegate.swift in Sources */,
 			);

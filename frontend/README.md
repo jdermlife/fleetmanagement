@@ -96,6 +96,14 @@ merchant, purchase date, amount, and expense category before posting. The scanne
 is not uploaded or retained; only the confirmed expense details are saved in the budget
 draft.
 
+### iOS Financial Threshold Notifications
+
+The native iOS app schedules local notifications when overall expense utilization first
+reaches 80% or 95% of the budget for a budget period, and when the overall Financial
+Health ring reaches 90% (900 out of 1000) for a reporting month. Each threshold is
+delivered once per profile and period. Siri may announce these notifications when the
+user enables **Announce Notifications** for Financial Health FS in iOS Settings.
+
 ### Android Banner Ads
 
 Development Android builds use Google's official test banner and test app ID. For a release build:

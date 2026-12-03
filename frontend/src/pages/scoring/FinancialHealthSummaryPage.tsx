@@ -18,6 +18,10 @@ import { useAuthorization } from '../../hooks/useAuthorization'
 import { usePaidScoreCertificationAccess } from '../../hooks/usePaidScoreCertificationAccess'
 import { useSelectedAnalysisEntity } from '../../hooks/useSelectedAnalysisEntity'
 import {
+  hasReachedFinancialHealthAlert,
+  notifyFinancialThreshold,
+} from '../../native/financialThresholdNotifications'
+import {
   calculateAndSaveMonthlyProfile,
   fetchMonthlyProfileSnapshots,
   type MonthlyProfileSnapshotRecord,
@@ -913,6 +917,31 @@ export default function FinancialHealthSummaryPage() {
       summaryComputedAt.toISOString(),
     ).catch(() => undefined)
   }, [entityKey, publishedSummary, summaryComputedAt, summaryInputsLoaded])
+
+  useEffect(() => {
+    if (
+      !summaryInputsLoaded
+      || !summaryComputedAt
+      || !hasReachedFinancialHealthAlert(publishedSummary.score)
+    ) {
+      return
+    }
+
+    const percentage = Math.round(publishedSummary.score / 10)
+    void notifyFinancialThreshold({
+      dedupeKey: `financial-health:${entityKey || 'current'}:${snapshotMonth}:90`,
+      title: 'Financial Health milestone reached',
+      body: `Your overall Financial Health ring reached ${percentage}% (${publishedSummary.score} out of 1000).`,
+    }).catch((error) => {
+      console.error('[FinancialThresholdNotifications] Financial Health alert failed', error)
+    })
+  }, [
+    entityKey,
+    publishedSummary.score,
+    snapshotMonth,
+    summaryComputedAt,
+    summaryInputsLoaded,
+  ])
 
 
 useEffect(() => {
