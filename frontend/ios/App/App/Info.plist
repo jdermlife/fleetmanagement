@@ -43,6 +43,8 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Financial Health FS uses the microphone to record meeting audio for transcription and minutes generation.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Financial Health FS uses the camera to scan receipts and extract expense details for your review.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

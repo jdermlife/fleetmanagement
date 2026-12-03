@@ -7794,6 +7794,100 @@ button.loan-repository-action-release { background: #4f46e5; }
   gap: 10px;
 }
 
+.receipt-scanner-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #a7f3d0;
+  border-radius: 14px;
+  background: #f0fdfa;
+}
+
+.receipt-scanner-panel h4,
+.receipt-scanner-panel h5,
+.receipt-scanner-panel p {
+  margin: 0;
+}
+
+.receipt-scanner-panel > .psychometric-reset-button {
+  justify-self: start;
+}
+
+.receipt-scanner-panel p {
+  color: #334155;
+  line-height: 1.5;
+}
+
+.receipt-scanner-availability,
+.receipt-scanner-status {
+  font-weight: 700;
+}
+
+.receipt-review-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #a7f3d0;
+}
+
+.receipt-review-form > p,
+.receipt-review-form > .budget-workflow-inline-actions {
+  grid-column: 1 / -1;
+}
+
+.receipt-review-form label {
+  display: grid;
+  gap: 6px;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.receipt-review-form input,
+.receipt-review-form select {
+  width: 100%;
+  min-height: 44px;
+}
+
+.receipt-expense-log {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #a7f3d0;
+}
+
+.receipt-expense-log ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.receipt-expense-log li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.receipt-expense-log li span {
+  color: #475569;
+}
+
+@media (max-width: 640px) {
+  .receipt-review-form {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-expense-log li {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .cash-basis-toolbar {
   display: grid;
   grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);

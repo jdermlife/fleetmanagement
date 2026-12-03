@@ -16,8 +16,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
 
-        // Use our Capacitor view controller so the
-        // WatchSyncPlugin is registered with Capacitor.
+        // Use our Capacitor view controller to register custom native plugins.
         window?.rootViewController = FinancialHealthViewController()
 
         window?.makeKeyAndVisible()
@@ -63,6 +62,9 @@ class FinancialHealthViewController: CAPBridgeViewController {
         )
         bridge?.registerPluginInstance(
             PromotedPurchasesPlugin()
+        )
+        bridge?.registerPluginInstance(
+            ReceiptScannerPlugin()
         )
     }
 }

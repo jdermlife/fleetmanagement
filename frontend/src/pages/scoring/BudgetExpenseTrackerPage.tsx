@@ -11,6 +11,10 @@ import SelectedProfileIdCard from '../../components/profile/SelectedProfileIdCar
 import WorkflowVoiceGuidedEntry from '../../components/profile/WorkflowVoiceGuidedEntry';
 import { useLoanApplicationsMetrics } from '../../hooks/useLoanApplicationsMetrics';
 import { useSelectedAnalysisEntity } from '../../hooks/useSelectedAnalysisEntity';
+import {
+  isReceiptScannerAvailable,
+  scanReceipt,
+} from '../../native/receiptScanner';
 import { usePublishBudgetUtilizationHero } from '../../services/inAGlanceHeroMirrors';
 import { postToStep8Account } from './budgetJournal';
 import {
@@ -50,6 +54,23 @@ interface JournalEntry {
   creditAmount: string;
 }
 
+interface ReceiptExpenseEntry {
+  id: string;
+  merchant: string;
+  purchaseDate: string;
+  amount: number;
+  categoryId: string;
+  scannedAt: string;
+}
+
+interface ReceiptExpenseReview {
+  merchant: string;
+  purchaseDate: string;
+  amount: string;
+  categoryId: string;
+  pageCount: number;
+}
+
 interface BudgetExpenseTrackerDraft {
   step: WorkflowStep;
   periodStart: string;
@@ -59,6 +80,7 @@ interface BudgetExpenseTrackerDraft {
   expenseAllocationDraft: Record<string, string>;
   savedSetup: WorkflowLineItem[];
   actualEntries: Record<string, string>;
+  receiptExpenses?: ReceiptExpenseEntry[];
   journalEntries: JournalEntry[];
   varianceNotes: Record<string, string>;
   actionsToBeTaken: string;
@@ -80,6 +102,7 @@ const DEFAULT_BUDGET_EXPENSE_TRACKER_DRAFT: BudgetExpenseTrackerDraft = {
   expenseAllocationDraft: {},
   savedSetup: [],
   actualEntries: {},
+  receiptExpenses: [],
   journalEntries: [],
   varianceNotes: {},
   actionsToBeTaken: '',
@@ -203,6 +226,10 @@ export default function BudgetExpenseTrackerPage() {
   const [expenseAllocationDraft, setExpenseAllocationDraft] = useState<Record<string, string>>({});
   const [savedSetup, setSavedSetup] = useState<WorkflowLineItem[]>([]);
   const [actualEntries, setActualEntries] = useState<Record<string, string>>({});
+  const [receiptExpenses, setReceiptExpenses] = useState<ReceiptExpenseEntry[]>([]);
+  const [receiptReview, setReceiptReview] = useState<ReceiptExpenseReview | null>(null);
+  const [receiptStatus, setReceiptStatus] = useState('');
+  const [isScanningReceipt, setIsScanningReceipt] = useState(false);
   const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([]);
   const [debitAccountId, setDebitAccountId] = useState('');
   const [creditAccountId, setCreditAccountId] = useState('');
@@ -227,6 +254,7 @@ export default function BudgetExpenseTrackerPage() {
     expenseAllocationDraft,
     savedSetup,
     actualEntries,
+    receiptExpenses,
     journalEntries,
     varianceNotes,
     actionsToBeTaken,
@@ -243,6 +271,7 @@ export default function BudgetExpenseTrackerPage() {
     journalEntries,
     periodEnd,
     periodStart,
+    receiptExpenses,
     savedSetup,
     step,
     varianceNotes,
@@ -268,6 +297,7 @@ export default function BudgetExpenseTrackerPage() {
     setExpenseAllocationDraft(hydratedAllocationDraft);
     setSavedSetup(draft.savedSetup);
     setActualEntries(draft.actualEntries);
+    setReceiptExpenses(draft.receiptExpenses ?? []);
     setJournalEntries((draft.journalEntries ?? []).map((entry) => ({
       ...entry,
       debitAccountId: entry.debitAccountId || entry.accountId || '',
@@ -702,6 +732,9 @@ export default function BudgetExpenseTrackerPage() {
 
     setSavedSetup(setupLines);
     setActualEntries({});
+    setReceiptExpenses([]);
+    setReceiptReview(null);
+    setReceiptStatus('');
     setVarianceNotes({});
     setActionsToBeTaken('');
     setSetupStatusMessage('Setup saved. Continue with Step 3 to enter actual values and monitor variance.');
@@ -720,6 +753,77 @@ export default function BudgetExpenseTrackerPage() {
         setSetupStatusMessage('Setup remains in autosave, but the selected Profile ID budget record could not be updated. Please retry.');
       }
     }
+  };
+
+  const receiptExpenseCategories = savedSetup.filter((item) => item.type === 'expense');
+  const receiptScannerAvailable = isReceiptScannerAvailable();
+
+  const handleScanReceipt = async () => {
+    if (receiptExpenseCategories.length === 0) {
+      setReceiptStatus('Save at least one expense category in Step 2 before scanning a receipt.');
+      return;
+    }
+
+    setIsScanningReceipt(true);
+    setReceiptStatus('');
+
+    try {
+      const result = await scanReceipt();
+      if (result.cancelled) {
+        setReceiptStatus('Receipt scan cancelled. No expense was changed.');
+        return;
+      }
+
+      setReceiptReview({
+        merchant: result.merchant?.trim() ?? '',
+        purchaseDate: result.date ?? '',
+        amount: typeof result.amount === 'number' && result.amount > 0
+          ? result.amount.toFixed(2)
+          : '',
+        categoryId: receiptExpenseCategories[0].id,
+        pageCount: result.pageCount ?? 1,
+      });
+      setReceiptStatus('Receipt scanned on this device. Review the extracted details before adding the expense.');
+    } catch (error) {
+      setReceiptStatus(error instanceof Error ? error.message : 'Unable to scan the receipt.');
+    } finally {
+      setIsScanningReceipt(false);
+    }
+  };
+
+  const handleConfirmReceiptExpense = () => {
+    if (!receiptReview) {
+      return;
+    }
+
+    const amount = toSafeNumber(receiptReview.amount);
+    const category = receiptExpenseCategories.find(
+      (item) => item.id === receiptReview.categoryId,
+    );
+
+    if (!category || amount <= 0) {
+      setReceiptStatus('Enter a valid amount and select an expense category.');
+      return;
+    }
+
+    const expense: ReceiptExpenseEntry = {
+      id: typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `receipt-${Date.now()}`,
+      merchant: receiptReview.merchant.trim() || 'Unknown merchant',
+      purchaseDate: receiptReview.purchaseDate,
+      amount,
+      categoryId: category.id,
+      scannedAt: new Date().toISOString(),
+    };
+
+    setActualEntries((previous) => ({
+      ...previous,
+      [category.id]: (toSafeNumber(previous[category.id] ?? '') + amount).toFixed(2),
+    }));
+    setReceiptExpenses((previous) => [...previous, expense]);
+    setReceiptReview(null);
+    setReceiptStatus(`${formatCurrency(amount)} added to ${category.label}.`);
   };
 
   const handleSaveOrFinishStepThree = async () => {
@@ -1689,8 +1793,142 @@ export default function BudgetExpenseTrackerPage() {
                     No saved setup yet. Complete Step 2 and click save setup first.
                   </p>
                 ) : (
-                  <div className="psychometric-scale-table-wrap">
-                    <table className="psychometric-scale-table budget-workflow-variance-table">
+                  <>
+                    <section className="receipt-scanner-panel" aria-labelledby="receipt-scanner-title">
+                      <div>
+                        <h4 id="receipt-scanner-title">Scan Receipt Expense</h4>
+                        <p>
+                          Scan with the iPhone camera, review the detected details, then add the
+                          amount to an expense category. Receipt images are processed on-device
+                          and are not uploaded or retained.
+                        </p>
+                      </div>
+
+                      {receiptScannerAvailable ? (
+                        <button
+                          type="button"
+                          className="psychometric-reset-button"
+                          onClick={() => void handleScanReceipt()}
+                          disabled={isScanningReceipt}
+                          aria-busy={isScanningReceipt}
+                        >
+                          {isScanningReceipt ? 'Reading Receipt...' : 'Scan Receipt'}
+                        </button>
+                      ) : (
+                        <p className="receipt-scanner-availability">
+                          Receipt scanning is available in the native iOS app.
+                        </p>
+                      )}
+
+                      {receiptStatus ? (
+                        <p className="receipt-scanner-status" role="status">{receiptStatus}</p>
+                      ) : null}
+
+                      {receiptReview ? (
+                        <div className="receipt-review-form">
+                          <p>
+                            Review details extracted from {receiptReview.pageCount}{' '}
+                            {receiptReview.pageCount === 1 ? 'page' : 'pages'}.
+                          </p>
+                          <label>
+                            Merchant
+                            <input
+                              type="text"
+                              value={receiptReview.merchant}
+                              onChange={(event) => setReceiptReview((current) => current ? ({
+                                ...current,
+                                merchant: event.target.value,
+                              }) : current)}
+                            />
+                          </label>
+                          <label>
+                            Purchase date
+                            <input
+                              type="date"
+                              value={receiptReview.purchaseDate}
+                              onChange={(event) => setReceiptReview((current) => current ? ({
+                                ...current,
+                                purchaseDate: event.target.value,
+                              }) : current)}
+                            />
+                          </label>
+                          <label>
+                            Amount
+                            <NumericFormat
+                              value={receiptReview.amount}
+                              valueIsNumericString
+                              thousandSeparator=","
+                              decimalScale={2}
+                              fixedDecimalScale
+                              inputMode="decimal"
+                              allowNegative={false}
+                              onValueChange={({ value }) => setReceiptReview((current) => current ? ({
+                                ...current,
+                                amount: value,
+                              }) : current)}
+                              aria-label="Scanned receipt amount"
+                            />
+                          </label>
+                          <label>
+                            Expense category
+                            <select
+                              value={receiptReview.categoryId}
+                              onChange={(event) => setReceiptReview((current) => current ? ({
+                                ...current,
+                                categoryId: event.target.value,
+                              }) : current)}
+                            >
+                              {receiptExpenseCategories.map((category) => (
+                                <option key={category.id} value={category.id}>{category.label}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <div className="budget-workflow-inline-actions">
+                            <button
+                              type="button"
+                              className="psychometric-reset-button"
+                              onClick={handleConfirmReceiptExpense}
+                            >
+                              Add Expense
+                            </button>
+                            <button
+                              type="button"
+                              className="budget-dashboard-category-reset"
+                              onClick={() => {
+                                setReceiptReview(null);
+                                setReceiptStatus('Scanned receipt discarded. No expense was changed.');
+                              }}
+                            >
+                              Discard
+                            </button>
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {receiptExpenses.length > 0 ? (
+                        <div className="receipt-expense-log">
+                          <h5>Scanned expense log</h5>
+                          <ul>
+                            {receiptExpenses.map((expense) => {
+                              const category = savedSetup.find((item) => item.id === expense.categoryId);
+                              return (
+                                <li key={expense.id}>
+                                  <span>
+                                    <strong>{expense.merchant}</strong>
+                                    {expense.purchaseDate ? ` · ${expense.purchaseDate}` : ''}
+                                    {` · ${category?.label ?? 'Expense'}`}
+                                  </span>
+                                  <strong>{formatCurrency(expense.amount)}</strong>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </section>
+
+                    <div className="psychometric-scale-table-wrap">
+                      <table className="psychometric-scale-table budget-workflow-variance-table">
                       <colgroup>
                         <col />
                         <col />
@@ -1755,8 +1993,9 @@ export default function BudgetExpenseTrackerPage() {
                           </tr>
                         ))}
                       </tbody>
-                    </table>
-                  </div>
+                      </table>
+                    </div>
+                  </>
                 )}
 
                 <div className="budget-workflow-inline-actions">

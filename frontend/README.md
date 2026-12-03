@@ -88,6 +88,14 @@ Native project locations:
 - Android: `frontend/android`
 - iOS: `frontend/ios`
 
+### iOS Receipt Scanning
+
+The native iOS app can scan receipts from Budget & Expense Tracker Step 3. VisionKit
+captures the document and Apple Vision performs OCR on-device. Users must review the
+merchant, purchase date, amount, and expense category before posting. The scanned image
+is not uploaded or retained; only the confirmed expense details are saved in the budget
+draft.
+
 ### Android Banner Ads
 
 Development Android builds use Google's official test banner and test app ID. For a release build:
