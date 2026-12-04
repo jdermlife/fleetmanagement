@@ -11,6 +11,7 @@ import { APP_NAME, brandLogoDataUri } from '../../brand';
 import FinancialHealthJourneyMenu from '../../components/financial-health/FinancialHealthJourneyMenu';
 import FinancialJourneyGuideLauncher from '../../components/financial-health/FinancialJourneyGuideLauncher';
 import SelectedProfileIdCard from '../../components/profile/SelectedProfileIdCard';
+import PaidSubscriptionNotice from '../../components/subscriptions/PaidSubscriptionNotice';
 import { useAuthorization } from '../../hooks/useAuthorization';
 import { useLoanApplicationsMetrics } from '../../hooks/useLoanApplicationsMetrics';
 import {
@@ -687,7 +688,7 @@ function buildVarianceExplanation(section: StatementSection, variance: number) {
 export default function NetWorthPositioningPage() {
   const DARK_GOLD_COLOR = '#B8860B';
   const { isAdmin } = useAuthorization();
-  const { hasPaidScoreAccess } = usePaidScoreCertificationAccess(isAdmin);
+  const { hasPaidScoreAccess, isScoreAccessLoading } = usePaidScoreCertificationAccess(isAdmin);
   const [searchParams] = useSearchParams();
   const {
     selectedApplicationNo: applicationNo,
@@ -3045,6 +3046,8 @@ ${hasPaidScoreAccess ? '' : `<div class="score-card"><strong>${PAID_SCORE_CERTIF
                 <p className="psychometric-section-note">
                   Net Worth Positioning result scores are shown here for quick review.
                 </p>
+
+                {!isScoreAccessLoading && !hasPaidScoreAccess ? <PaidSubscriptionNotice /> : null}
 
                 <section className="psychometric-summary-grid budget-dashboard-summary-grid">
                   <article className="psychometric-summary-card psychometric-summary-card-highlight">

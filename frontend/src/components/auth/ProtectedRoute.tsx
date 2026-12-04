@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react'
-import { Link, Navigate, useLocation } from 'react-router-dom'
 
+import {
+  SUBSCRIBER_BORROWER_ROLE,
+  SUBSCRIBER_LENDER_ROLE,
+  SUBSCRIBER_ROLE,
+} from '../../authRoles'
 import { useAuthorization } from '../../hooks/useAuthorization'
+import AccessRedirectAlert, {
+  CREATE_ACCOUNT_REQUIRED_MESSAGE,
+  PAID_ACCESS_REQUIRED_MESSAGE,
+} from './AccessRedirectAlert'
 
 interface ProtectedRouteProps {
   children: ReactNode
@@ -14,7 +22,6 @@ export default function ProtectedRoute({
   roles = [],
   permissions = [],
 }: ProtectedRouteProps) {
-  const location = useLocation()
   const { isLoading, isAuthenticated, hasAnyRole, hasAnyPermission } = useAuthorization()
 
   if (isLoading) {
@@ -22,17 +29,35 @@ export default function ProtectedRoute({
   }
 
   if (!isAuthenticated) {
-    return <Navigate to={`/login?redirect=${encodeURIComponent(location.pathname)}`} replace />
+    return (
+      <AccessRedirectAlert
+        destination="login"
+        message={CREATE_ACCOUNT_REQUIRED_MESSAGE}
+      />
+    )
   }
 
   if (!hasAnyRole(roles) || !hasAnyPermission(permissions)) {
+    const requiresSubscriberRole = roles.some((role) => [
+      SUBSCRIBER_ROLE,
+      SUBSCRIBER_LENDER_ROLE,
+      SUBSCRIBER_BORROWER_ROLE,
+    ].includes(role))
+
+    if (requiresSubscriberRole) {
+      return (
+        <AccessRedirectAlert
+          destination="payment"
+          message={PAID_ACCESS_REQUIRED_MESSAGE}
+          paymentPath="/subscription/payment?plan=multiple"
+        />
+      )
+    }
+
     return (
       <div className="card">
-        <h2>Please Upgrade Your Subscription</h2>
-        <p>This page is for Multiple Applications</p>
-        <Link className="auth-link-button" to="/subscription/payment?plan=multiple">
-          Upgrade Subscription
-        </Link>
+        <h2>Access Denied</h2>
+        <p>Your account does not have permission to access this page.</p>
       </div>
     )
   }

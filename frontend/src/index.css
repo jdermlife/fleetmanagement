@@ -1398,6 +1398,21 @@ textarea {
   line-height: 1.4;
 }
 
+.paid-subscription-notice {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 5px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #64748b;
+  filter: grayscale(1);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
 .loan-certification-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -13,6 +13,7 @@ import {
 
 import FinancialJourneyGuideLauncher from '../../components/financial-health/FinancialJourneyGuideLauncher';
 import FinancialHealthJourneyMenu from '../../components/financial-health/FinancialHealthJourneyMenu';
+import PaidSubscriptionNotice from '../../components/subscriptions/PaidSubscriptionNotice';
 import ThirdPartyAiConsent, {
   AI_PROCESSING_CONSENT_VERSION,
 } from '../../components/ai/ThirdPartyAiConsent';
@@ -2040,7 +2041,7 @@ export default function LendingScorecard() {
   } | null>(null);
   const [searchParams] = useSearchParams();
   const { isAdmin, user } = useAuthorization();
-  const { hasPaidScoreAccess } = usePaidScoreCertificationAccess(isAdmin, 'REPORTS');
+  const { hasPaidScoreAccess, isScoreAccessLoading } = usePaidScoreCertificationAccess(isAdmin, 'REPORTS');
   const { selectedApplicationNo } = useSelectedAnalysisEntity();
   const requestedProfileId = searchParams.get('profileId')?.trim() || '';
   const requestedApplicationNo = resolveDatabaseApplicationNo(
@@ -4663,6 +4664,7 @@ export default function LendingScorecard() {
                   FILSCORE Credit Health Report
                 </button>
           </p>
+          {!isScoreAccessLoading && !hasPaidScoreAccess ? <PaidSubscriptionNotice /> : null}
         </div>
 
         <FinancialHealthJourneyMenu className="financial-health-journey-menu-in-hero" />
@@ -5804,6 +5806,7 @@ export default function LendingScorecard() {
                   Request Certification
                 </button>
               </div>
+              {!isScoreAccessLoading && !hasPaidScoreAccess ? <PaidSubscriptionNotice /> : null}
               {!hasSufficientInformationForRating ? (
                 <div className="loan-rating-readiness-notice" role="alert">
                   <strong>Rating Not Produced</strong>
