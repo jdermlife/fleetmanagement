@@ -16,6 +16,13 @@ const BUILD_PROFILE_PATH = '/build-profile'
 const JOURNEY_MINIMIZED_STORAGE_KEY = 'fms:journey:minimized'
 const JOURNEY_DO_NOT_SHOW_STORAGE_KEY = 'fms:journey:do-not-show'
 
+function isDisabledAccountMessage(message: string | undefined): boolean {
+  const normalized = (message || '').trim().toLowerCase()
+  return normalized.includes('request reactivation')
+    || normalized.includes('account is disabled')
+    || normalized.includes('account status is disabled')
+}
+
 function isMarkupPayload(value: string): boolean {
   return /<\/?[a-z][^>]*>/i.test(value)
 }
@@ -205,6 +212,7 @@ export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
+  const [showDisabledAccountGuidance, setShowDisabledAccountGuidance] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
@@ -219,6 +227,7 @@ export default function LoginPage() {
     event.preventDefault()
     setIsSaving(true)
     setMessage('')
+    setShowDisabledAccountGuidance(false)
 
     try {
       const result = await login({ username, password, rememberMe })
@@ -247,6 +256,7 @@ export default function LoginPage() {
       }
 
       setMessage(resolvedMessage)
+      setShowDisabledAccountGuidance(isDisabledAccountMessage(resolvedMessage))
     } finally {
       setIsSaving(false)
     }
@@ -261,6 +271,7 @@ export default function LoginPage() {
 
     setIsSaving(true)
     setMessage('')
+    setShowDisabledAccountGuidance(false)
     try {
       const result = await loginWithGoogle({
         idToken,
@@ -291,7 +302,9 @@ export default function LoginPage() {
         return
       }
 
-      setMessage(resolveSocialAuthErrorMessage(error, 'Unable to sign in with Google right now.'))
+      const resolvedMessage = resolveSocialAuthErrorMessage(error, 'Unable to sign in with Google right now.')
+      setMessage(resolvedMessage)
+      setShowDisabledAccountGuidance(isDisabledAccountMessage(resolvedMessage))
     } finally {
       setIsSaving(false)
     }
@@ -300,6 +313,7 @@ export default function LoginPage() {
   const handleNativeGoogleSignIn = async () => {
     setIsSaving(true)
     setMessage('')
+    setShowDisabledAccountGuidance(false)
     try {
       const idToken = await requestGoogleSignInToken(
         googleClientId,
@@ -321,6 +335,7 @@ export default function LoginPage() {
 
     setIsSaving(true)
     setMessage('')
+    setShowDisabledAccountGuidance(false)
 
     try {
       const appleTokenResult = await requestAppleSignInToken({
@@ -357,7 +372,9 @@ export default function LoginPage() {
         return
       }
 
-      setMessage(resolveSocialAuthErrorMessage(error, 'Unable to sign in with Apple right now.'))
+      const resolvedMessage = resolveSocialAuthErrorMessage(error, 'Unable to sign in with Apple right now.')
+      setMessage(resolvedMessage)
+      setShowDisabledAccountGuidance(isDisabledAccountMessage(resolvedMessage))
     } finally {
       setIsSaving(false)
     }
@@ -548,7 +565,28 @@ export default function LoginPage() {
             </>
           ) : null}
 
-          {message ? <p className="login-art-message status-error">{message}</p> : null}
+          {showDisabledAccountGuidance ? (
+            <section className="login-disabled-account-guidance status-error" role="alert">
+              <strong>Account access is disabled</strong>
+              <p>{message}</p>
+              <div className="login-disabled-account-actions">
+                <Link to="/customer-service">Contact Support</Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowEmailLogin(true)
+                    setShowDisabledAccountGuidance(false)
+                    setMessage('')
+                  }}
+                >
+                  Use Another Account
+                </button>
+                <Link to="/register">Create New Account</Link>
+              </div>
+            </section>
+          ) : message ? (
+            <p className="login-art-message status-error">{message}</p>
+          ) : null}
 
           {showEmailLogin ? (
             <Link className="login-art-forgot" to="/forgot-password">

@@ -164,6 +164,42 @@ describe('LoginPage Apple sign-in', () => {
     expect(screen.getByRole('heading', { name: 'Connecting...' })).toBeTruthy()
   })
 
+  it('offers actionable alternatives when a native iOS Apple account is disabled', async () => {
+    nativePlatform.value = 'ios'
+    mockRequestAppleSignInToken.mockResolvedValue({
+      idToken: 'apple-identity-token-123',
+    })
+    mockLoginWithApple.mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        status: 403,
+        data: {
+          detail: 'Please contact your administrator or support to request reactivation or Signin with another account or Create a New Account',
+        },
+      },
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'Continue with Apple' }))
+
+    const notice = await screen.findByRole('alert')
+    expect(notice.textContent).toContain('Account access is disabled')
+    expect(screen.getByRole('link', { name: 'Contact Support' }).getAttribute('href')).toBe('/customer-service')
+    expect(screen.getByRole('link', { name: 'Create New Account' }).getAttribute('href')).toBe('/register')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Use Another Account' }))
+
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByPlaceholderText('Email or username')).toBeTruthy()
+    expect(screen.getByPlaceholderText('Password')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Log In' })).toBeTruthy()
+  })
+
   it('links to the public service and dispute policies from the login page', () => {
     render(
       <MemoryRouter initialEntries={['/login']}>
