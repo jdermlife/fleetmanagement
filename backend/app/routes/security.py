@@ -516,6 +516,12 @@ def _ensure_default_role(user: User, db: Session, role_name: str) -> None:
         user.role = default_role.name
 
 
+DISABLED_ACCOUNT_NOTICE = (
+    "Please contact your administrator or support to request reactivation or "
+    "Signin with another account or Create a New Account"
+)
+
+
 def _enforce_login_access_policy(user: User, db: Session) -> None:
     if deactivate_if_access_expired(user):
         db.commit()
@@ -529,10 +535,13 @@ def _enforce_login_access_policy(user: User, db: Session) -> None:
             and user.account_access_expires_at <= datetime.now(timezone.utc)
         ):
             return
-        raise HTTPException(status_code=403, detail="Account is disabled")
+        raise HTTPException(status_code=403, detail=DISABLED_ACCOUNT_NOTICE)
 
     if user.is_deleted:
         raise HTTPException(status_code=403, detail="Account is deleted")
+
+    if user.account_status and user.account_status.upper() == "DISABLED":
+        raise HTTPException(status_code=403, detail=DISABLED_ACCOUNT_NOTICE)
 
     if user.account_status and user.account_status.upper() != "ACTIVE":
         raise HTTPException(status_code=403, detail=f"Account status is {user.account_status}")

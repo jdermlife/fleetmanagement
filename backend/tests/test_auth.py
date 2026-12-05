@@ -427,6 +427,44 @@ def test_login_keeps_wrong_password_as_invalid_credentials(app_client):
     assert response.json()["detail"] == "Invalid credentials"
 
 
+@pytest.mark.parametrize(
+    ("is_active", "account_status"),
+    [
+        (False, "ACTIVE"),
+        (True, "DISABLED"),
+    ],
+)
+def test_login_provides_reactivation_notice_for_disabled_account(
+    app_client,
+    is_active,
+    account_status,
+):
+    client, auth_module, fake_db = app_client
+    user = User(
+        id=13,
+        username="disableduser",
+        email="disabled@example.com",
+        password_hash=auth_module.hash_password("correct-password"),
+        role="subscriber_borrower",
+        is_active=is_active,
+        is_deleted=False,
+        account_status=account_status,
+        mfa_enabled=False,
+    )
+    fake_db.rows_by_model[User] = [user]
+
+    response = client.post(
+        "/api/auth/login",
+        json={"username": "disabled@example.com", "password": "correct-password"},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == (
+        "Please contact your administrator or support to request reactivation or "
+        "Signin with another account or Create a New Account"
+    )
+
+
 def test_login_does_not_call_turnstile(app_client, monkeypatch):
     client, auth_module, fake_db = app_client
     monkeypatch.setenv("TURNSTILE_SECRET_KEY", "turnstile-test-secret")
