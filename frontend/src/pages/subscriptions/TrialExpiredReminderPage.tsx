@@ -75,8 +75,8 @@ export default function TrialExpiredReminderPage() {
       {isLocked ? (
         <div className="stack-panel auth-panel">
           <p className="status-message status-error">
-            Contact your administrator to request billing permissions or select a plan below to
-            restart access.
+            Contact your administrator to request billing permissions or select a plan to restart
+            access or create a new account.
           </p>
         </div>
       ) : null }
