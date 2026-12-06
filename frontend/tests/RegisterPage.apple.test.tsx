@@ -303,7 +303,7 @@ describe('RegisterPage Apple sign-up', () => {
     })
   })
 
-  it('redirects expired trial users to the trial reminder page', async () => {
+  it('shows legacy expired-trial errors without redirecting the user', async () => {
     mockRequestAppleSignInToken.mockResolvedValue({ idToken: 'apple-identity-token-123' })
     mockLoginWithApple.mockRejectedValue({
       response: {
@@ -324,8 +324,9 @@ describe('RegisterPage Apple sign-up', () => {
     await user.click(screen.getByRole('button', { name: 'Sign up with Apple' }))
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/trial-expired?source=register-apple')
+      expect(screen.getByText('Account expired due to non-payment. Complete payment to reactivate access.')).toBeTruthy()
     })
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 
   it('shows the iOS-specific Apple timeout message', async () => {

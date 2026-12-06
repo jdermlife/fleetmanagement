@@ -42,17 +42,17 @@ class ExpiredAccountDatabase:
 
 
 class NotificationAuthorizationTests(unittest.TestCase):
-    def test_expired_unpaid_account_cannot_access_user_notifications(self):
+    def test_expired_unpaid_account_remains_active_for_user_notifications(self):
         requests = [
-        ("get", "/notifications/preferences", None),
-        ("put", "/notifications/preferences/billing", {}),
-        ("get", "/notifications/me", None),
-        ("post", "/notifications/me/1/read", None),
-        ("post", "/notifications/me/read-all", None),
-        ("get", "/notifications/me/unread-count", None),
+        ("get", "/notifications/preferences", None, 200),
+        ("put", "/notifications/preferences/billing", {}, 200),
+        ("get", "/notifications/me", None, 200),
+        ("post", "/notifications/me/1/read", None, 404),
+        ("post", "/notifications/me/read-all", None, 200),
+        ("get", "/notifications/me/unread-count", None, 200),
         ]
 
-        for method, path, payload in requests:
+        for method, path, payload, expected_status in requests:
             with self.subTest(method=method, path=path):
                 app = FastAPI()
                 app.include_router(router)
@@ -68,9 +68,9 @@ class NotificationAuthorizationTests(unittest.TestCase):
                     json=payload,
                 )
 
-                self.assertEqual(response.status_code, 403)
-                self.assertFalse(database.account.is_active)
-                self.assertEqual(database.account.account_status, "SUSPENDED")
+                self.assertEqual(response.status_code, expected_status)
+                self.assertTrue(database.account.is_active)
+                self.assertEqual(database.account.account_status, "ACTIVE")
 
 
 if __name__ == "__main__":

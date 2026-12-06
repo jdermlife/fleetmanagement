@@ -13,6 +13,10 @@ TRIAL_VALIDITY_HOURS = int(os.getenv("ACCOUNT_TRIAL_VALIDITY_HOURS", "48"))
 TRIAL_REMINDER_HOURS = int(os.getenv("ACCOUNT_TRIAL_REMINDER_HOURS", "8"))
 TRIAL_GRACE_HOURS = int(os.getenv("ACCOUNT_TRIAL_GRACE_HOURS", "24"))
 PAID_VALIDITY_DAYS = int(os.getenv("ACCOUNT_PAID_VALIDITY_DAYS", "31"))
+DISABLED_ACCOUNT_NOTICE = (
+    "Please contact your administrator or support to request reactivation or "
+    "Signin with another account or Create a New Account"
+)
 
 
 def _utc_now() -> datetime:
@@ -59,13 +63,13 @@ def get_account_access_state(user: User, now: datetime | None = None) -> dict[st
         }
 
     if paid_access:
-        state = "PAID" if current_time < expires_at else "LOCKED"
+        state = "PAID" if current_time < expires_at else "EXPIRED"
         return {
             "access_state": state,
             "trial_expires_at": None,
             "grace_expires_at": expires_at,
-            "reminder_visible": state == "LOCKED",
-            "payment_required": state == "LOCKED",
+            "reminder_visible": state == "EXPIRED",
+            "payment_required": state == "EXPIRED",
         }
 
     reminder_at = expires_at - timedelta(hours=TRIAL_REMINDER_HOURS)
@@ -77,34 +81,31 @@ def get_account_access_state(user: User, now: datetime | None = None) -> dict[st
     elif current_time < grace_expires_at:
         state = "GRACE"
     else:
-        state = "LOCKED"
+        state = "EXPIRED"
 
     return {
         "access_state": state,
         "trial_expires_at": expires_at,
         "grace_expires_at": grace_expires_at,
-        "reminder_visible": state in {"TRIAL_REMINDER", "GRACE", "LOCKED"},
-        "payment_required": state in {"GRACE", "LOCKED"},
+        "reminder_visible": state in {"TRIAL_REMINDER", "GRACE", "EXPIRED"},
+        "payment_required": state in {"GRACE", "EXPIRED"},
     }
 
 
-def deactivate_if_access_expired(user: User, now: datetime | None = None) -> bool:
-    if user.account_access_expires_at is None:
+def restore_legacy_expired_trial_access(user: User, now: datetime | None = None) -> bool:
+    if user.is_active or user.is_deleted:
         return False
 
-    access_state = get_account_access_state(user, now)
-    if access_state["access_state"] != "LOCKED":
+    if (user.account_status or "").upper() != "SUSPENDED":
         return False
 
-    if user.account_status and user.account_status.upper() == "DELETED":
+    current_time = now or _utc_now()
+    if user.account_access_expires_at is None or user.account_access_expires_at > current_time:
         return False
 
-    if user.is_active or (user.account_status or "").upper() != "SUSPENDED":
-        user.is_active = False
-        user.account_status = "SUSPENDED"
-        return True
-
-    return False
+    user.is_active = True
+    user.account_status = "ACTIVE"
+    return True
 
 
 def queue_due_trial_reminders(db, now: datetime | None = None) -> int:

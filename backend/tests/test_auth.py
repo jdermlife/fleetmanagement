@@ -495,7 +495,7 @@ def test_login_does_not_call_turnstile(app_client, monkeypatch):
     assert response.status_code == 200
 
 
-def test_login_preserves_session_for_expired_unpaid_account(app_client):
+def test_login_restores_legacy_expired_trial_account_without_locking(app_client):
     client, auth_module, fake_db = app_client
 
     user = User(
@@ -520,9 +520,11 @@ def test_login_preserves_session_for_expired_unpaid_account(app_client):
     assert response.status_code == 200
     assert response.json()["access_token"]
     assert response.json()["refresh_token"]
-    assert response.json()["user"]["is_active"] is False
-    assert user.is_active is False
-    assert user.account_status == "SUSPENDED"
+    assert response.json()["user"]["is_active"] is True
+    assert response.json()["user"]["access_state"] == "EXPIRED"
+    assert response.json()["user"]["payment_required"] is True
+    assert user.is_active is True
+    assert user.account_status == "ACTIVE"
     assert len(fake_db.rows_by_model[AuthSession]) == 1
 
 

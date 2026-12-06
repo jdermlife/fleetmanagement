@@ -129,7 +129,7 @@ describe('App account menu accordions', () => {
     expect(screen.getByRole('button', { name: 'Sign Out' })).toBeTruthy()
   })
 
-  it('mutes normal pages during trial grace while leaving payment pages clear', async () => {
+  it('keeps normal pages available during trial grace', async () => {
     mockFetchCurrentUser.mockResolvedValue({
       id: 2,
       username: 'grace-user',
@@ -148,22 +148,14 @@ describe('App account menu accordions', () => {
       paymentRequired: true,
     })
 
-    const normalPage = render(
-      <MemoryRouter initialEntries={['/financial-decisions']}>
-        <App />
-      </MemoryRouter>,
-    )
-    await waitFor(() => expect(document.querySelector('.content-grace-period')).toBeTruthy())
-    expect(screen.getByText(/Trial grace period active/)).toBeTruthy()
-    normalPage.unmount()
-
     render(
-      <MemoryRouter initialEntries={['/subscription/payment']}>
+      <MemoryRouter initialEntries={['/financial-decisions']}>
         <App />
       </MemoryRouter>,
     )
     await waitFor(() => expect(mockFetchCurrentUser).toHaveBeenCalled())
     expect(document.querySelector('.content-grace-period')).toBeNull()
+    expect(screen.queryByText(/Trial grace period active/)).toBeNull()
   })
 
   it('navigates to login while logout work remains pending', async () => {

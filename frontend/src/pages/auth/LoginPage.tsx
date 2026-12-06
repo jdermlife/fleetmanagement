@@ -112,24 +112,6 @@ function resolveSocialAuthErrorMessage(
   return getErrorMessage(error, fallback)
 }
 
-function isTrialExpiredMessage(message: string | undefined): boolean {
-  const normalized = (message || '').trim().toLowerCase()
-  if (!normalized) {
-    return false
-  }
-
-  return normalized.includes('expired due to non-payment')
-}
-
-function getTrialExpiredPath(source: string, account?: string): string {
-  const searchParams = new URLSearchParams({ source })
-  const normalizedAccount = account?.trim()
-  if (normalizedAccount) {
-    searchParams.set('account', normalizedAccount)
-  }
-  return `/trial-expired?${searchParams.toString()}`
-}
-
 function MailIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -231,10 +213,6 @@ export default function LoginPage() {
 
     try {
       const result = await login({ username, password, rememberMe })
-      if (!result.user.isActive) {
-        navigate(getTrialExpiredPath('login', result.user.email || username))
-        return
-      }
       openDefaultPage(result.user.totalLoginCount)
     } catch (error) {
       const { status } = getBackendErrorPayload(error)
@@ -250,11 +228,6 @@ export default function LoginPage() {
       }
 
       const resolvedMessage = resolveSocialAuthErrorMessage(error, 'Unable to sign in right now.', false)
-      if (isTrialExpiredMessage(resolvedMessage)) {
-        navigate(getTrialExpiredPath('login', username))
-        return
-      }
-
       setMessage(resolvedMessage)
       setShowDisabledAccountGuidance(isDisabledAccountMessage(resolvedMessage))
     } finally {
@@ -278,10 +251,6 @@ export default function LoginPage() {
         platform,
         rememberMe,
       })
-      if (!result.user.isActive) {
-        navigate(getTrialExpiredPath('google', result.user.email))
-        return
-      }
       openDefaultPage(result.user.totalLoginCount)
     } catch (error) {
       const { status, detail } = getBackendErrorPayload(error)
@@ -294,11 +263,6 @@ export default function LoginPage() {
         )
       ) {
         navigate('/register', { replace: true, state: { socialProvider: 'google' } })
-        return
-      }
-
-      if (isTrialExpiredMessage(detail)) {
-        navigate('/trial-expired?source=google')
         return
       }
 
@@ -348,10 +312,6 @@ export default function LoginPage() {
         idToken: appleTokenResult.idToken,
         rememberMe,
       })
-      if (!result.user.isActive) {
-        navigate(getTrialExpiredPath('apple', result.user.email))
-        return
-      }
       openDefaultPage(result.user.totalLoginCount)
     } catch (error) {
       const { status, detail } = getBackendErrorPayload(error)
@@ -364,11 +324,6 @@ export default function LoginPage() {
         )
       ) {
         navigate('/register', { replace: true, state: { socialProvider: 'apple' } })
-        return
-      }
-
-      if (isTrialExpiredMessage(detail)) {
-        navigate('/trial-expired?source=apple')
         return
       }
 

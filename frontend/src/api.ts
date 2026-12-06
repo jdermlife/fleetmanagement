@@ -601,7 +601,7 @@ export interface AuthUser {
   mfaEnabled?: boolean
   lenderDataSharingConsent?: boolean
   lenderDataSharingConsentRecordedAt?: string | null
-  accessState?: 'TRIAL' | 'TRIAL_REMINDER' | 'GRACE' | 'PAID' | 'LOCKED'
+  accessState?: 'TRIAL' | 'TRIAL_REMINDER' | 'GRACE' | 'PAID' | 'EXPIRED' | 'LOCKED'
   trialExpiresAt?: string | null
   graceExpiresAt?: string | null
   paymentRequired?: boolean

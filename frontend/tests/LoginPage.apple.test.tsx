@@ -269,7 +269,7 @@ describe('LoginPage Apple sign-in', () => {
     })
   })
 
-  it('keeps an expired user session and routes the account to payment', async () => {
+  it('allows an expired trial user to continue to the app', async () => {
     mockLogin.mockResolvedValue({
       user: {
         id: 12,
@@ -278,7 +278,9 @@ describe('LoginPage Apple sign-in', () => {
         role: 'subscriber_borrower',
         roles: ['subscriber_borrower'],
         permissions: [],
-        isActive: false,
+        isActive: true,
+        accessState: 'EXPIRED',
+        paymentRequired: true,
         createdAt: '2026-07-10T00:00:00Z',
         updatedAt: '2026-07-10T00:00:00Z',
         lastLoginAt: null,
@@ -298,11 +300,8 @@ describe('LoginPage Apple sign-in', () => {
     await user.click(screen.getByRole('button', { name: 'Log In' }))
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith(
-        '/trial-expired?source=login&account=expired%40example.com',
-      )
+      expect(mockNavigate).toHaveBeenCalledWith('/financial-health-summary', { replace: true })
     })
-    expect(mockNavigate).not.toHaveBeenCalledWith('/financial-health-summary', { replace: true })
   })
 
   it('moves an email account to registration only after login reports that it is missing', async () => {
@@ -441,7 +440,7 @@ describe('LoginPage Apple sign-in', () => {
     })
   })
 
-  it('carries an inactive Apple user email to subscription selection', async () => {
+  it('allows an expired Apple trial user to continue to the app', async () => {
     mockRequestAppleSignInToken.mockResolvedValue({
       idToken: 'apple-identity-token-123',
     })
@@ -455,7 +454,9 @@ describe('LoginPage Apple sign-in', () => {
         role: 'subscriber_lender',
         roles: ['subscriber_lender'],
         permissions: [],
-        isActive: false,
+        isActive: true,
+        accessState: 'EXPIRED',
+        paymentRequired: true,
         createdAt: '2026-07-10T00:00:00Z',
         updatedAt: '2026-07-10T00:00:00Z',
         lastLoginAt: null,
@@ -471,9 +472,7 @@ describe('LoginPage Apple sign-in', () => {
     await userEvent.click(screen.getByRole('button', { name: /continue with apple/i }))
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith(
-        '/trial-expired?source=apple&account=apple-user%40example.com',
-      )
+      expect(mockNavigate).toHaveBeenCalledWith('/financial-health-summary', { replace: true })
     })
   })
 
@@ -547,7 +546,7 @@ describe('LoginPage Apple sign-in', () => {
     })
   })
 
-  it('redirects expired trial users to the trial reminder page', async () => {
+  it('shows legacy expired-trial backend errors without redirecting the user', async () => {
     mockRequestAppleSignInToken.mockResolvedValue({
       idToken: 'apple-identity-token-123',
     })
@@ -569,7 +568,8 @@ describe('LoginPage Apple sign-in', () => {
     await userEvent.click(screen.getByRole('button', { name: /continue with apple/i }))
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/trial-expired?source=apple')
+      expect(screen.getByText('Account expired due to non-payment. Complete payment to reactivate access.')).toBeTruthy()
     })
+    expect(mockNavigate).not.toHaveBeenCalled()
   })
 })

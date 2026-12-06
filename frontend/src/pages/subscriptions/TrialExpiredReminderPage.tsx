@@ -11,7 +11,7 @@ type PlanOption = {
   note: string
 }
 
-type TrialState = 'reminder' | 'grace' | 'locked'
+type TrialState = 'reminder' | 'expired'
 
 const PLAN_OPTIONS: PlanOption[] = [
   {
@@ -34,11 +34,7 @@ function resolveTrialState(searchParams: URLSearchParams): TrialState {
     return 'reminder'
   }
 
-  if (state === 'locked') {
-    return 'locked'
-  }
-
-  return 'locked'
+  return 'expired'
 }
 
 export default function TrialExpiredReminderPage() {
@@ -46,24 +42,24 @@ export default function TrialExpiredReminderPage() {
   const [searchParams] = useSearchParams()
   const state = resolveTrialState(searchParams)
   const accountQuery = searchParams.get('account')?.trim() || ''
-  const isLocked = state === 'locked'
+  const isExpired = state === 'expired'
   const isReminder = state === 'reminder'
   const usesIosStore = getStoreBillingPolicy().usesAppleStore
   const subscriptionPaymentPath = `/subscription/payment?plan=single${accountQuery ? `&account=${encodeURIComponent(accountQuery)}` : ''}`
 
   return (
     <div className="standalone-card auth-screen trial-expired-page">
-      <h1>{isLocked ? 'Account Locked' : isReminder ? 'Trial Expiry Reminder' : 'Trial Expired'}</h1>
+      <h1>{isReminder ? 'Trial Expiry Reminder' : 'Trial Expired'}</h1>
 
       {isReminder ? (
         <p className="intro">
           Your 2-day free trial will expire in 8 hours. Choose a subscription plan now to keep
           uninterrupted access.
         </p>
-      ) : isLocked ? (
+      ) : isExpired ? (
         <p className="intro">
-          Your account has been locked because payment was not completed within the grace period.
-          Select a subscription plan below to reactivate your access.
+          Your account remains active after the trial. Select a subscription plan to access
+          features that require payment.
         </p>
       ) : (
         <p className="intro">
@@ -72,7 +68,7 @@ export default function TrialExpiredReminderPage() {
         </p>
       ) }
 
-      {isLocked ? (
+      {isExpired ? (
         <div className="stack-panel auth-panel">
           <p className="status-message status-error">
             Contact your administrator to request billing permissions or select a plan to restart

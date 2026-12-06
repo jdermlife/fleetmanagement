@@ -33,9 +33,10 @@ from app.models.notification import Notification, NotificationPreference
 from app.models.profile_history import ProfileHistory
 from app.models.users import AuthSession, MfaBackupCode, User
 from app.services.account_access_service import (
+    DISABLED_ACCOUNT_NOTICE,
     configure_new_account_access,
-    deactivate_if_access_expired,
     get_account_access_state,
+    restore_legacy_expired_trial_access,
 )
 from app.services.mfa_service import (
     build_otpauth_uri,
@@ -516,25 +517,12 @@ def _ensure_default_role(user: User, db: Session, role_name: str) -> None:
         user.role = default_role.name
 
 
-DISABLED_ACCOUNT_NOTICE = (
-    "Please contact your administrator or support to request reactivation or "
-    "Signin with another account or Create a New Account"
-)
-
-
 def _enforce_login_access_policy(user: User, db: Session) -> None:
-    if deactivate_if_access_expired(user):
+    if restore_legacy_expired_trial_access(user):
         db.commit()
         db.refresh(user)
 
     if not user.is_active:
-        if (
-            user.account_status
-            and user.account_status.upper() == "SUSPENDED"
-            and user.account_access_expires_at is not None
-            and user.account_access_expires_at <= datetime.now(timezone.utc)
-        ):
-            return
         raise HTTPException(status_code=403, detail=DISABLED_ACCOUNT_NOTICE)
 
     if user.is_deleted:
