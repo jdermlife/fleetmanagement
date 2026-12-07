@@ -452,6 +452,19 @@ export default function LoginPage() {
                 <span>Other Email</span>
               </button>
             ) : null}
+            {!isIosNativeApp ? (
+              <label className="login-art-remember">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(event) => setRememberMe(event.target.checked)}
+                />
+                <span>
+                  <strong>Remember me</strong>
+                  <small>Keep me signed in on this device.</small>
+                </span>
+              </label>
+            ) : null}
             {isIosNativeApp ? (
               <p className="login-art-service-note">Use Sign in with Apple in the iOS app.</p>
             ) : null}
@@ -499,18 +512,6 @@ export default function LoginPage() {
                   >
                     <EyeIcon open={showPassword} />
                   </button>
-                </label>
-
-                <label className="login-art-remember">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(event) => setRememberMe(event.target.checked)}
-                  />
-                  <span>
-                    <strong>Remember me</strong>
-                    <small>Keep me signed in on this device.</small>
-                  </span>
                 </label>
 
                 <button type="submit" className="login-art-submit" disabled={isSaving}>

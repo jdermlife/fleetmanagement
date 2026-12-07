@@ -122,12 +122,14 @@ describe('LoginPage Apple sign-in', () => {
     expect(screen.queryByRole('button', { name: 'Log In' })).toBeNull()
 
     const otherEmailButton = screen.getByRole('button', { name: 'Other Email' })
+    const rememberMeCheckbox = screen.getByRole('checkbox', { name: /remember me/i })
     expect(otherEmailButton.classList.contains('login-art-provider-button')).toBe(true)
+    expect(otherEmailButton.nextElementSibling).toBe(rememberMeCheckbox.closest('label'))
     await userEvent.click(otherEmailButton)
 
     expect(screen.getByPlaceholderText('Email or username')).toBeTruthy()
     expect(screen.getByPlaceholderText('Password')).toBeTruthy()
-    expect(screen.getByRole('checkbox', { name: /remember me/i })).toBeTruthy()
+    expect(rememberMeCheckbox).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Log In' })).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Log In' }) as HTMLButtonElement).disabled).toBe(false)
     expect(screen.queryByRole('button', { name: 'Other Email' })).toBeNull()
