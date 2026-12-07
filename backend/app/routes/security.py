@@ -1256,7 +1256,6 @@ def refresh_tokens(payload: TokenRefreshRequest, db: Session = Depends(get_db)):
 @router.post("/logout")
 def logout(
     payload: TokenRefreshRequest,
-    _: CurrentUser = Depends(require_authenticated_user),
     db: Session = Depends(get_db),
 ):
     refresh_hash = hashlib.sha256(payload.refresh_token.encode("utf-8")).hexdigest()

@@ -821,6 +821,30 @@ def test_delete_account_endpoint_allows_google_account_without_reauthentication(
     assert user.is_deleted is True
 
 
+def test_logout_revokes_refresh_session_without_access_token(app_client):
+    client, _auth_module, fake_db = app_client
+    refresh_token = "refresh-token-for-logout"
+    session = AuthSession(
+        id=1,
+        user_id=14,
+        refresh_token_hash=security_routes.hashlib.sha256(
+            refresh_token.encode("utf-8")
+        ).hexdigest(),
+        jti="logout-refresh-jti",
+        expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+    )
+    fake_db.rows_by_model[AuthSession] = [session]
+
+    response = client.post(
+        "/api/auth/logout",
+        json={"refresh_token": refresh_token},
+    )
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {"message": "Logged out"}
+    assert session.revoked_at is not None
+
+
 def test_disconnect_google_revokes_provider_session_and_access_token(app_client):
     client, auth_module, fake_db = app_client
     user = User(
