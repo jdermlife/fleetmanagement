@@ -1010,6 +1010,33 @@ def test_google_token_login_creates_google_authenticated_session(app_client, mon
     assert me_response.json()["user"]["has_google_sign_in"] is True
 
 
+def test_google_email_lookup_is_case_insensitive():
+    captured = SimpleNamespace(criterion=None)
+
+    class CapturingQuery:
+        def filter(self, criterion):
+            captured.criterion = criterion
+            return self
+
+        def first(self):
+            return None
+
+    class CapturingSession:
+        def query(self, model):
+            assert model is User
+            return CapturingQuery()
+
+    assert security_routes._find_user_by_email(
+        CapturingSession(),
+        " Existing.User@Example.COM ",
+    ) is None
+    compiled = str(
+        captured.criterion.compile(compile_kwargs={"literal_binds": True})
+    ).lower()
+    assert "lower(users.email)" in compiled
+    assert "existing.user@example.com" in compiled
+
+
 def test_delete_account_endpoint_removes_data_but_retains_account(app_client):
     client, auth_module, fake_db = app_client
 

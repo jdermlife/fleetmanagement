@@ -15,7 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 import requests
-from sqlalchemy import and_
+from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal, set_rls_context
@@ -497,6 +497,11 @@ def _username_from_google_email(email: str) -> str:
     return sanitized[:90] or "google_user"
 
 
+def _find_user_by_email(db: Session, email: str) -> User | None:
+    normalized_email = email.strip().lower()
+    return db.query(User).filter(func.lower(User.email) == normalized_email).first()
+
+
 def _generate_unique_username(db: Session, base_username: str) -> str:
     candidate = base_username[:100]
     suffix = 1
@@ -854,7 +859,7 @@ def login_with_google_token(
     if not email or not email_verified:
         raise HTTPException(status_code=401, detail="Google account email is missing or unverified")
 
-    user = db.query(User).filter(User.email == email).first()
+    user = _find_user_by_email(db, email)
 
     if user is None:
         if payload.subscriber_type is None:
