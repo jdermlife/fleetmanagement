@@ -13,7 +13,6 @@ import { brandLogoDataUri } from './brand'
 import { getStoreBillingPolicy } from './billingDistribution'
 import AuthProgressOverlay from './components/auth/AuthProgressOverlay'
 import AccessRedirectAlert, {
-  CREATE_ACCOUNT_REQUIRED_MESSAGE,
   PAID_ACCESS_REQUIRED_MESSAGE,
 } from './components/auth/AccessRedirectAlert'
 import ProtectedRoute from './components/auth/ProtectedRoute'
@@ -213,20 +212,15 @@ function authenticatedPage(
 
 function RegistrationAccessNotice({ title, description }: { title: string; description: string }) {
   return (
-    <AccessRedirectAlert
-      destination="login"
-      message={CREATE_ACCOUNT_REQUIRED_MESSAGE}
-    >
-      <section className="financial-health-registration-notice" aria-labelledby="registration-access-title">
-        <span>Free FILSCORE access</span>
-        <h2 id="registration-access-title">{title}</h2>
-        <p>{description}</p>
-        <div className="financial-health-registration-actions">
-          <Link to="/register" className="financial-health-registration-primary">Register Now</Link>
-          <Link to="/login" className="financial-health-registration-secondary">Sign In</Link>
-        </div>
-      </section>
-    </AccessRedirectAlert>
+    <section className="financial-health-registration-notice" aria-labelledby="registration-access-title">
+      <span>Free FILSCORE access</span>
+      <h2 id="registration-access-title">{title}</h2>
+      <p>{description}</p>
+      <div className="financial-health-registration-actions">
+        <Link to="/register" className="financial-health-registration-primary">Register Now</Link>
+        <Link to="/login" className="financial-health-registration-secondary">Sign In</Link>
+      </div>
+    </section>
   )
 }
 
