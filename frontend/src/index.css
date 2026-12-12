@@ -12133,6 +12133,51 @@ th { color: var(--dark-gold); }
   gap: 12px;
 }
 
+.login-primary-use {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(255, 221, 110, 0.72);
+  border-radius: 8px;
+  color: #fff7d7;
+}
+
+.login-primary-use legend {
+  padding: 0 5px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.login-primary-use-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.login-primary-use-options label {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.login-primary-use-options input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #f5c451;
+}
+
+@media (max-width: 620px) {
+  .login-primary-use-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .login-life-questions {
   width: min(100%, 520px);
   max-width: 100%;

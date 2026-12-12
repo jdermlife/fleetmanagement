@@ -3,7 +3,14 @@ import { Capacitor } from '@capacitor/core'
 import type { FormEvent } from 'react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getErrorMessage, login, loginWithApple, loginWithGoogle } from '../../api'
+import {
+  getErrorMessage,
+  login,
+  loginWithApple,
+  loginWithGoogle,
+  type AuthUser,
+  type PrimaryUse,
+} from '../../api'
 import { requestAppleSignInToken } from '../../appleAuth'
 import { APP_NAME } from '../../brand'
 import loginLogo from '../../assets/filscore-logo-clean.png'
@@ -13,6 +20,20 @@ import { getNativeGooglePlatform, isNativeGoogleSignIn, requestGoogleSignInToken
 
 const FINANCIAL_HEALTH_PATH = '/financial-health-summary'
 const BUILD_PROFILE_PATH = '/build-profile'
+const PRIMARY_USE_DESTINATIONS: Record<PrimaryUse, string> = {
+  LOAN: '/lending-scorecard/filscore',
+  WEALTH_MANAGEMENT: '/net-worth-positioning',
+  INSURANCE: '/life-protect',
+  BUDGET: '/budget-expense-tracker',
+  ALL: FINANCIAL_HEALTH_PATH,
+}
+const PRIMARY_USE_OPTIONS: ReadonlyArray<{ label: string; value: PrimaryUse }> = [
+  { label: 'Loan', value: 'LOAN' },
+  { label: 'Wealth Management', value: 'WEALTH_MANAGEMENT' },
+  { label: 'Insurance', value: 'INSURANCE' },
+  { label: 'Budget', value: 'BUDGET' },
+  { label: 'All', value: 'ALL' },
+]
 const JOURNEY_MINIMIZED_STORAGE_KEY = 'fms:journey:minimized'
 const JOURNEY_DO_NOT_SHOW_STORAGE_KEY = 'fms:journey:do-not-show'
 
@@ -198,11 +219,16 @@ export default function LoginPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
+  const [primaryUse, setPrimaryUse] = useState<PrimaryUse>('ALL')
   const [showEmailLogin, setShowEmailLogin] = useState(false)
-  const openDefaultPage = (totalLoginCount?: number) => {
+  const openDefaultPage = (user: AuthUser) => {
     window.localStorage.removeItem(JOURNEY_MINIMIZED_STORAGE_KEY)
     window.localStorage.removeItem(JOURNEY_DO_NOT_SHOW_STORAGE_KEY)
-    navigate(totalLoginCount === 1 ? BUILD_PROFILE_PATH : FINANCIAL_HEALTH_PATH, { replace: true })
+    const profileComplete = user.buildProfileComplete ?? user.totalLoginCount !== 1
+    const destination = profileComplete
+      ? PRIMARY_USE_DESTINATIONS[user.primaryUse ?? primaryUse]
+      : BUILD_PROFILE_PATH
+    navigate(destination, { replace: true })
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -212,8 +238,8 @@ export default function LoginPage() {
     setShowDisabledAccountGuidance(false)
 
     try {
-      const result = await login({ username, password, rememberMe })
-      openDefaultPage(result.user.totalLoginCount)
+      const result = await login({ username, password, rememberMe, primaryUse })
+      openDefaultPage(result.user)
     } catch (error) {
       const { status } = getBackendErrorPayload(error)
       if (status === 404) {
@@ -222,6 +248,7 @@ export default function LoginPage() {
           state: {
             registrationMethod: 'email',
             email: username.trim(),
+            primaryUse,
           },
         })
         return
@@ -250,8 +277,9 @@ export default function LoginPage() {
         idToken,
         platform,
         rememberMe,
+        primaryUse,
       })
-      openDefaultPage(result.user.totalLoginCount)
+      openDefaultPage(result.user)
     } catch (error) {
       const { status, detail } = getBackendErrorPayload(error)
       if (
@@ -262,7 +290,7 @@ export default function LoginPage() {
           detail.toLowerCase().includes('data-sharing preference')
         )
       ) {
-        navigate('/register', { replace: true, state: { socialProvider: 'google' } })
+        navigate('/register', { replace: true, state: { socialProvider: 'google', primaryUse } })
         return
       }
 
@@ -311,8 +339,9 @@ export default function LoginPage() {
       const result = await loginWithApple({
         idToken: appleTokenResult.idToken,
         rememberMe,
+        primaryUse,
       })
-      openDefaultPage(result.user.totalLoginCount)
+      openDefaultPage(result.user)
     } catch (error) {
       const { status, detail } = getBackendErrorPayload(error)
       if (
@@ -323,7 +352,7 @@ export default function LoginPage() {
           detail.toLowerCase().includes('data-sharing preference')
         )
       ) {
-        navigate('/register', { replace: true, state: { socialProvider: 'apple' } })
+        navigate('/register', { replace: true, state: { socialProvider: 'apple', primaryUse } })
         return
       }
 
@@ -363,6 +392,24 @@ export default function LoginPage() {
               </div>
               <p>Your financial answers are waiting.</p>
             </section>
+
+            <fieldset className="login-primary-use">
+              <legend>Primary use</legend>
+              <div className="login-primary-use-options">
+                {PRIMARY_USE_OPTIONS.map((option) => (
+                  <label key={option.value}>
+                    <input
+                      type="radio"
+                      name="primary-use"
+                      value={option.value}
+                      checked={primaryUse === option.value}
+                      onChange={() => setPrimaryUse(option.value)}
+                    />
+                    <span>{option.label}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
 
             <Link
               to="/financial-health-journey"

@@ -11,6 +11,7 @@ import {
   loginWithApple,
   loginWithGoogle,
   register,
+  type PrimaryUse,
 } from '../../api'
 import { requestAppleSignInToken } from '../../appleAuth'
 import {
@@ -26,6 +27,7 @@ type RegisterSubscriptionPlan = 'FREE_TRIAL' | 'STARTER'
 type RegistrationNavigationState = {
   registrationMethod?: 'apple' | 'google' | 'email'
   email?: string
+  primaryUse?: PrimaryUse
 }
 
 const APPLE_SIGN_UP_BUTTON_URL =
@@ -126,6 +128,7 @@ export default function RegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const registrationState = location.state as RegistrationNavigationState | null
+  const primaryUse = registrationState?.primaryUse ?? 'ALL'
   const googleClientId = APP_CONFIG.googleClientId
   const googleIosClientId = APP_CONFIG.googleIosClientId
   const useNativeGoogleSignIn = isNativeGoogleSignIn()
@@ -206,6 +209,7 @@ export default function RegisterPage() {
         password,
         subscriberType,
         lenderDataSharingConsent,
+        primaryUse,
         turnstileToken: turnstileToken || undefined,
       })
       await continueAfterRegistration(loginResponse.user.id)
@@ -245,6 +249,7 @@ export default function RegisterPage() {
         platform,
         subscriberType,
         lenderDataSharingConsent,
+        primaryUse,
       })
       await continueAfterRegistration(loginResponse.user.id)
     } catch (error) {
@@ -299,6 +304,7 @@ export default function RegisterPage() {
         idToken: appleTokenResult.idToken,
         subscriberType,
         lenderDataSharingConsent,
+        primaryUse,
       })
       await continueAfterRegistration(loginResponse.user.id)
     } catch (error) {

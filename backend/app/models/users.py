@@ -13,6 +13,10 @@ class User(Base):
 			"account_status IN ('ACTIVE','PENDING','LOCKED','SUSPENDED','DISABLED','DELETED')",
 			name="chk_account_status",
 		),
+		CheckConstraint(
+			"primary_use IN ('LOAN','WEALTH_MANAGEMENT','INSURANCE','BUDGET','ALL')",
+			name="chk_users_primary_use",
+		),
 	)
 
 	id = Column(Integer, primary_key=True)
@@ -36,6 +40,7 @@ class User(Base):
 	last_name = Column(String(100))
 	mobile_no = Column(String(30))
 	profile_photo = Column(Text)
+	primary_use = Column(String(30), nullable=False, default="ALL", server_default="ALL")
 	total_login_count = Column(Integer, nullable=False, default=0)
 	last_failed_login = Column(DateTime(timezone=True))
 	last_login_ip = Column(String(100))

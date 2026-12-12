@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from app import fastapi_auth
 from app.fastapi_auth import CurrentUser
+from app.models.loan_application import LoanApplication
 from app.models.roles import Role
 from app.models.autosave_draft import AutosaveDraft
 from app.models.subscription import Subscription, SubscriptionPlan
@@ -46,6 +47,37 @@ def test_effective_token_role_does_not_promote_reserved_username():
     )
 
     assert security_routes._effective_token_role(user) == "subscriber_borrower"
+
+
+def test_build_profile_completion_uses_current_autosave_draft():
+    db = FakeSession()
+    db.rows_by_model[AutosaveDraft] = [
+        SimpleNamespace(payload={"completionPercent": 100}),
+    ]
+
+    assert security_routes._has_completed_build_profile(SimpleNamespace(id=7), db) is True
+
+
+def test_build_profile_completion_falls_back_to_permanent_profile():
+    db = FakeSession()
+    db.rows_by_model[LoanApplication] = [
+        SimpleNamespace(requirements={"buildProfile": {"completionPercent": 100}}),
+    ]
+
+    assert security_routes._has_completed_build_profile(SimpleNamespace(id=7), db) is True
+
+
+def test_primary_use_choice_is_validated_and_recorded():
+    user = SimpleNamespace(primary_use="ALL")
+    payload = security_routes.LoginRequest(
+        username="subscriber",
+        password="password123",
+        primary_use="WEALTH_MANAGEMENT",
+    )
+
+    security_routes._record_primary_use_choice(user, payload.primary_use)
+
+    assert user.primary_use == "WEALTH_MANAGEMENT"
 
 
 class FakeQuery:

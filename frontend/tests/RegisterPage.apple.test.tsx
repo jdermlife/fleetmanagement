@@ -297,6 +297,7 @@ describe('RegisterPage Apple sign-up', () => {
         password: 'password123',
         subscriberType: 'lender',
         lenderDataSharingConsent: false,
+        primaryUse: 'ALL',
         turnstileToken: 'turnstile-token-123',
       })
       expect(mockNavigate).toHaveBeenCalledWith('/build-profile', { replace: true })
@@ -373,6 +374,7 @@ describe('RegisterPage Apple sign-up', () => {
         idToken: 'apple-identity-token-123',
         subscriberType: 'borrower',
         lenderDataSharingConsent: true,
+        primaryUse: 'ALL',
       })
       expect(mockCreateFreeSubscription).toHaveBeenCalledWith({ user_id: 9 })
     })
@@ -442,6 +444,7 @@ describe('RegisterPage Apple sign-up', () => {
       idToken: 'apple-identity-token-123',
       subscriberType: 'borrower',
       lenderDataSharingConsent: true,
+      primaryUse: 'ALL',
     })
     expect(window.localStorage.getItem('fms:journey:minimized')).toBeNull()
     expect(window.localStorage.getItem('fms:journey:do-not-show')).toBeNull()

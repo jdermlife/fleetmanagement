@@ -65,6 +65,7 @@ router = APIRouter(prefix="/auth", tags=["security"])
 admin_router = APIRouter(prefix="/admin", tags=["security-admin"])
 CSP_REPORT_MAX_BYTES = 16_384
 CSP_REPORT_MAX_ITEMS = 10
+PrimaryUse = Literal["LOAN", "WEALTH_MANAGEMENT", "INSURANCE", "BUDGET", "ALL"]
 
 
 class LoginRequest(BaseModel):
@@ -72,6 +73,7 @@ class LoginRequest(BaseModel):
     password: str
     mfa_code: str | None = None
     backup_code: str | None = None
+    primary_use: PrimaryUse | None = None
 
 
 class TokenRefreshRequest(BaseModel):
@@ -84,6 +86,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8)
     subscriber_type: Literal["borrower", "lender"]
     lender_data_sharing_consent: bool
+    primary_use: PrimaryUse = "ALL"
     turnstile_token: str | None = Field(default=None, max_length=2048)
 
 
@@ -92,12 +95,14 @@ class GoogleTokenLoginRequest(BaseModel):
     platform: Literal["web", "ios","android"] = "web"
     subscriber_type: Literal["borrower", "lender"] | None = None
     lender_data_sharing_consent: bool | None = None
+    primary_use: PrimaryUse | None = None
 
 
 class AppleTokenLoginRequest(BaseModel):
     id_token: str = Field(min_length=10)
     subscriber_type: Literal["borrower", "lender"] | None = None
     lender_data_sharing_consent: bool | None = None
+    primary_use: PrimaryUse | None = None
 
 
 class ChangePasswordRequest(BaseModel):
@@ -389,6 +394,49 @@ def _user_permissions(user: User, db: Session) -> list[str]:
     return sorted(set(db_permissions) | set(fallback_permissions))
 
 
+def _completion_percent(payload: object) -> float:
+    if not isinstance(payload, dict):
+        return 0
+    try:
+        return float(payload.get("completionPercent") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _has_completed_build_profile(user: User, db: Session) -> bool:
+    draft = (
+        db.query(AutosaveDraft)
+        .filter(
+            AutosaveDraft.owner_id == user.id,
+            AutosaveDraft.scope == "build-profile",
+            AutosaveDraft.entity_key == "current",
+        )
+        .first()
+    )
+    if draft is not None and _completion_percent(draft.payload) >= 100:
+        return True
+
+    profiles = (
+        db.query(LoanApplication)
+        .filter(
+            (LoanApplication.created_by == user.id)
+            | (LoanApplication.created_by_user_id == user.id)
+        )
+        .order_by(LoanApplication.id.desc())
+        .all()
+    )
+    return any(
+        isinstance(profile.requirements, dict)
+        and _completion_percent(profile.requirements.get("buildProfile")) >= 100
+        for profile in profiles
+    )
+
+
+def _record_primary_use_choice(user: User, primary_use: PrimaryUse | None) -> None:
+    if primary_use is not None:
+        user.primary_use = primary_use
+
+
 def _serialize_user(
     user: User,
     db: Session,
@@ -417,10 +465,12 @@ def _serialize_user(
         "has_google_sign_in": auth_provider == "google",
         "admin_user_notification_sent_at": user.admin_user_notification_sent_at,
         "build_profile_90_notification_sent_at": user.build_profile_90_notification_sent_at,
+        "build_profile_complete": _has_completed_build_profile(user, db),
         "account_access_expires_at": user.account_access_expires_at,
         **access_state,
         "lender_data_sharing_consent": user.lender_data_sharing_consent,
         "lender_data_sharing_consent_recorded_at": user.lender_data_sharing_consent_recorded_at,
+        "primary_use": getattr(user, "primary_use", None) or "ALL",
         "last_login_ip": user.last_login_ip,
         "last_login_device": user.last_login_device,
         "total_login_count": user.total_login_count,
@@ -735,6 +785,7 @@ def register(payload: RegisterRequest, request: Request, db: Session = Depends(g
         email_verified=False,
     )
     _record_lender_data_sharing_choice(user, payload.lender_data_sharing_consent)
+    _record_primary_use_choice(user, payload.primary_use)
     configure_new_account_access(user)
     db.add(user)
     db.flush()
@@ -799,6 +850,7 @@ def login(
         if not mfa_ok:
             raise HTTPException(status_code=401, detail="MFA required or invalid MFA code")
 
+    _record_primary_use_choice(user, payload.primary_use)
     return _build_login_payload(user, request, db)
 
 
@@ -903,6 +955,7 @@ def login_with_google_token(
         user.email_verified = True
         user.email_verified_at = user.email_verified_at or datetime.now(timezone.utc)
 
+    _record_primary_use_choice(user, payload.primary_use)
     return _build_login_payload(user, request, db, auth_provider="google")
 
 
@@ -995,6 +1048,7 @@ def _login_with_apple_claims(
         user.email_verified = True
         user.email_verified_at = user.email_verified_at or datetime.now(timezone.utc)
 
+    _record_primary_use_choice(user, payload.primary_use)
     db.commit()
     return _build_login_payload(user, request, db, auth_provider="apple")
 

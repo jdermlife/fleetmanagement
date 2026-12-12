@@ -556,10 +556,13 @@ export function getApiBaseUrl(): string {
 }
 
 // Auth API calls
+export type PrimaryUse = 'LOAN' | 'WEALTH_MANAGEMENT' | 'INSURANCE' | 'BUDGET' | 'ALL'
+
 export interface LoginRequest {
   username: string
   password: string
   rememberMe?: boolean
+  primaryUse?: PrimaryUse
 }
 
 export interface GoogleLoginRequest {
@@ -568,6 +571,7 @@ export interface GoogleLoginRequest {
   rememberMe?: boolean
   subscriberType?: 'borrower' | 'lender'
   lenderDataSharingConsent?: boolean
+  primaryUse?: PrimaryUse
 }
 
 export interface AppleLoginRequest {
@@ -575,6 +579,7 @@ export interface AppleLoginRequest {
   rememberMe?: boolean
   subscriberType?: 'borrower' | 'lender'
   lenderDataSharingConsent?: boolean
+  primaryUse?: PrimaryUse
 }
 
 export interface LoginResponse {
@@ -605,6 +610,8 @@ export interface AuthUser {
   trialExpiresAt?: string | null
   graceExpiresAt?: string | null
   paymentRequired?: boolean
+  primaryUse?: PrimaryUse
+  buildProfileComplete?: boolean
 }
 
 function normalizeAuthUser(raw: Record<string, unknown>): AuthUser {
@@ -646,6 +653,8 @@ function normalizeAuthUser(raw: Record<string, unknown>): AuthUser {
     trialExpiresAt: (raw.trialExpiresAt ?? raw.trial_expires_at ?? null) as string | null,
     graceExpiresAt: (raw.graceExpiresAt ?? raw.grace_expires_at ?? null) as string | null,
     paymentRequired: Boolean(raw.paymentRequired ?? raw.payment_required ?? false),
+    primaryUse: (raw.primaryUse ?? raw.primary_use ?? 'ALL') as PrimaryUse,
+    buildProfileComplete: Boolean(raw.buildProfileComplete ?? raw.build_profile_complete ?? false),
   }
 }
 
@@ -655,6 +664,7 @@ export interface RegisterRequest {
   password: string
   subscriberType: 'borrower' | 'lender'
   lenderDataSharingConsent: boolean
+  primaryUse?: PrimaryUse
   turnstileToken?: string
 }
 
@@ -696,6 +706,7 @@ export async function login(credentials: LoginRequest): Promise<LoginResponse> {
   const response = await postToLoginProvider<Record<string, unknown>>('/api/auth/login', {
     username: credentials.username,
     password: credentials.password,
+    primary_use: credentials.primaryUse,
   })
   const responseData = response.data as Record<string, unknown>
   const user = responseData.user as Record<string, unknown> | undefined
@@ -723,6 +734,7 @@ export async function loginWithGoogle(payload: GoogleLoginRequest): Promise<Logi
     platform: payload.platform,
     subscriber_type: payload.subscriberType,
     lender_data_sharing_consent: payload.lenderDataSharingConsent,
+    primary_use: payload.primaryUse,
   })
   const responseData = response.data as Record<string, unknown>
   const user = responseData.user as Record<string, unknown> | undefined
@@ -751,6 +763,7 @@ export async function loginWithApple(payload: AppleLoginRequest): Promise<LoginR
     id_token: payload.idToken,
     subscriber_type: payload.subscriberType,
     lender_data_sharing_consent: payload.lenderDataSharingConsent,
+    primary_use: payload.primaryUse,
   })
   const responseData = response.data as Record<string, unknown>
   const user = responseData.user as Record<string, unknown> | undefined
@@ -780,6 +793,7 @@ export async function register(data: RegisterRequest): Promise<LoginResponse> {
     password: data.password,
     subscriber_type: data.subscriberType,
     lender_data_sharing_consent: data.lenderDataSharingConsent,
+    primary_use: data.primaryUse,
     turnstile_token: data.turnstileToken,
   }, {
     timeout: AUTH_REQUEST_TIMEOUT_MS,

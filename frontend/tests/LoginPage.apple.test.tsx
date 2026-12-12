@@ -264,10 +264,59 @@ describe('LoginPage Apple sign-in', () => {
         username: 'email-user@example.com',
         password: 'password123',
         rememberMe: true,
+        primaryUse: 'ALL',
       })
       expect(window.localStorage.getItem('fms:journey:minimized')).toBeNull()
       expect(window.localStorage.getItem('fms:journey:do-not-show')).toBeNull()
       expect(mockNavigate).toHaveBeenCalledWith('/build-profile', { replace: true })
+    })
+  })
+
+  it.each([
+    ['Loan', 'LOAN', '/lending-scorecard/filscore'],
+    ['Wealth Management', 'WEALTH_MANAGEMENT', '/net-worth-positioning'],
+    ['Insurance', 'INSURANCE', '/life-protect'],
+    ['Budget', 'BUDGET', '/budget-expense-tracker'],
+    ['All', 'ALL', '/financial-health-summary'],
+  ] as const)('opens the %s destination for a completed profile', async (label, primaryUse, destination) => {
+    mockLogin.mockResolvedValue({
+      user: {
+        id: 8,
+        username: 'email-user',
+        email: 'email-user@example.com',
+        role: 'subscriber_borrower',
+        roles: ['subscriber_borrower'],
+        permissions: [],
+        isActive: true,
+        createdAt: '2026-07-10T00:00:00Z',
+        updatedAt: '2026-07-10T00:00:00Z',
+        lastLoginAt: null,
+        primaryUse,
+        buildProfileComplete: true,
+      },
+    })
+
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <LoginPage />
+      </MemoryRouter>
+    )
+
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('radio', { name: label }))
+    await user.click(screen.getByRole('button', { name: 'Other Email' }))
+    await user.type(screen.getByPlaceholderText('Email or username'), 'email-user@example.com')
+    await user.type(screen.getByPlaceholderText('Password'), 'password123')
+    await user.click(screen.getByRole('button', { name: 'Log In' }))
+
+    await waitFor(() => {
+      expect(mockLogin).toHaveBeenCalledWith({
+        username: 'email-user@example.com',
+        password: 'password123',
+        rememberMe: false,
+        primaryUse,
+      })
+      expect(mockNavigate).toHaveBeenCalledWith(destination, { replace: true })
     })
   })
 
@@ -334,6 +383,7 @@ describe('LoginPage Apple sign-in', () => {
         state: {
           registrationMethod: 'email',
           email: 'new-user@example.com',
+          primaryUse: 'ALL',
         },
       })
     })
@@ -435,6 +485,7 @@ describe('LoginPage Apple sign-in', () => {
     expect(mockLoginWithApple).toHaveBeenCalledWith({
       idToken: 'apple-identity-token-123',
       rememberMe: false,
+      primaryUse: 'ALL',
     })
 
     await waitFor(() => {
@@ -505,13 +556,14 @@ describe('LoginPage Apple sign-in', () => {
       expect(mockLoginWithApple).toHaveBeenCalledWith({
         idToken: 'apple-identity-token-123',
         rememberMe: false,
+        primaryUse: 'ALL',
       })
     })
 
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/register', {
         replace: true,
-        state: { socialProvider: 'apple' },
+        state: { socialProvider: 'apple', primaryUse: 'ALL' },
       })
     })
   })
@@ -540,10 +592,11 @@ describe('LoginPage Apple sign-in', () => {
         idToken: 'google-identity-token-123',
         platform: 'web',
         rememberMe: false,
+        primaryUse: 'ALL',
       })
       expect(mockNavigate).toHaveBeenCalledWith('/register', {
         replace: true,
-        state: { socialProvider: 'google' },
+        state: { socialProvider: 'google', primaryUse: 'ALL' },
       })
     })
   })
