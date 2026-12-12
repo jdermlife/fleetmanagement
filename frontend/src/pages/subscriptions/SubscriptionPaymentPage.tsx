@@ -13,7 +13,6 @@ import {
   createPayMongoSubscription,
   createPayPalOrder,
   createPayPalSubscription,
-  createFreeSubscription,
   createSubscription,
   fetchCurrentUser,
   getMySubscription,
@@ -207,7 +206,6 @@ export default function SubscriptionPaymentPage() {
   const [isStartingCheckout, setIsStartingCheckout] = useState(false)
   const [recurringProvider, setRecurringProvider] = useState<'PAYMONGO' | 'PAYPAL' | null>(null)
   const [payMongoPaymentMethodId, setPayMongoPaymentMethodId] = useState('')
-  const [isStartingFreeTrial, setIsStartingFreeTrial] = useState(false)
   const [nativeProducts, setNativeProducts] = useState<NativeStoreProduct[]>([])
   const [selectedNativeProductId, setSelectedNativeProductId] = useState('')
   const [nativeOneTimeProducts, setNativeOneTimeProducts] = useState<NativeOneTimeProduct[]>([])
@@ -227,9 +225,9 @@ export default function SubscriptionPaymentPage() {
   const selectedGuestPlanId = searchParams.get('plan')
   const promotedProductId = normalizePromotedProductId(searchParams.get('promotedProductId'))
   const guestAccountQuery = searchParams.get('account')?.trim() || ''
-  const trialExpiredPath = guestAccountQuery
-    ? `/trial-expired?account=${encodeURIComponent(guestAccountQuery)}`
-    : '/trial-expired'
+  const planSelectionPath = guestAccountQuery
+    ? `/subscription-payment?account=${encodeURIComponent(guestAccountQuery)}`
+    : '/subscription-payment'
   const checkoutStatus = searchParams.get('checkout')
   const isAuthenticated = Boolean(getAuthToken())
   const {
@@ -292,7 +290,7 @@ export default function SubscriptionPaymentPage() {
           listPublicSubscriptionPlans(),
           getMySubscription(),
         ])
-        setPlans(planRows)
+        setPlans(planRows.filter((plan) => plan.plan_code !== 'FREE' && billingAmount(plan) > 0))
         setSubscriptions(subscription ? [subscription] : [])
       } catch (error) {
         setLoadMessage(getErrorMessage(error, 'Unable to load subscription payment details.'))
@@ -430,19 +428,9 @@ export default function SubscriptionPaymentPage() {
     return billingAmount(activePlan)
   }, [guestTrialPlan, selectedPlan, selectedSubscriptionPlan])
 
-  const isFreeTrialPlan = !guestTrialPlan
-    && (selectedSubscriptionPlan ?? selectedPlan)?.plan_code === 'FREE'
-    && dueAmount === 0
-
-  const preferredPaidPlan = useMemo(() => {
-    const paidPlans = plans.filter((plan) => plan.plan_code !== 'FREE' && billingAmount(plan) > 0)
-    return paidPlans.find((plan) => plan.plan_code === 'SINGLE_PROFILE') ?? paidPlans[0] ?? null
-  }, [plans])
-
   const canRenderPayPalButtons =
     !usesNativeStore &&
     !guestTrialPlan &&
-    !isFreeTrialPlan &&
     !isLoading &&
     Boolean(selectedSubscription || selectedPlan)
   const canRenderGuestPayPalButtons =
@@ -861,29 +849,6 @@ export default function SubscriptionPaymentPage() {
     }
   }
 
-  const handleStartFreeTrial = async () => {
-    if (!usesNativeStore && paymentSubscription?.status === 'TRIAL') {
-      navigate('/financial-health-summary', { replace: true })
-      return
-    }
-
-    setIsStartingFreeTrial(true)
-    setPaymentMessage('Starting your free two-day trial...')
-    try {
-      const trial = await createFreeSubscription()
-      setSubscriptions([trial])
-      if (usesNativeStore) {
-        setPaymentMessage('Your free two-day trial is active. No payment was required.')
-      } else {
-        navigate('/financial-health-summary', { replace: true })
-      }
-    } catch (error) {
-      setPaymentMessage(getErrorMessage(error, 'Unable to start the free trial right now.'))
-    } finally {
-      setIsStartingFreeTrial(false)
-    }
-  }
-
   const handleNativePurchase = useCallback(async (product = selectedNativeProduct) => {
     if (!product) {
       setPaymentMessage('This subscription is not configured in the app store.')
@@ -1063,7 +1028,7 @@ export default function SubscriptionPaymentPage() {
           <h1 id="payment-cancelled-title">Payment Cancelled</h1>
           <p className="status-message">{paymentMessage || 'No charge was completed and your access was not changed.'}</p>
           <div className="form-actions">
-            <Link className="auth-link-button" to={trialExpiredPath}>Choose a Payment Option</Link>
+            <Link className="auth-link-button" to={planSelectionPath}>Choose a Payment Option</Link>
             <Link className="auth-link-button" to="/account">View Account</Link>
           </div>
         </section>
@@ -1148,7 +1113,7 @@ export default function SubscriptionPaymentPage() {
           <button
             type="button"
             className="auth-link-button"
-            onClick={() => navigate(trialExpiredPath)}
+            onClick={() => navigate(planSelectionPath)}
           >
             Choose Another Plan
           </button>
@@ -1214,36 +1179,7 @@ export default function SubscriptionPaymentPage() {
             ) : null}
           </section>
 
-          {isFreeTrialPlan ? (
-            <section className="stack-panel auth-panel" aria-label="Free trial activation">
-              <h2>Start Free Trial</h2>
-              <p>Activate two days of trial access immediately. No payment method is required for a free trial.</p>
-              <button
-                type="button"
-                className="auth-link-button auth-apple-button"
-                onClick={() => void handleStartFreeTrial()}
-                disabled={isStartingFreeTrial || (usesNativeStore && paymentSubscription?.status === 'TRIAL')}
-              >
-                {paymentSubscription?.status === 'TRIAL'
-                  ? usesNativeStore
-                    ? 'Free Trial Active'
-                    : 'Continue to Financial Health'
-                  : isStartingFreeTrial
-                    ? 'Starting Free Trial...'
-                    : 'Start Free Trial'}
-              </button>
-              {!usesNativeStore && preferredPaidPlan ? (
-                <p className="status-message">
-                  Ready to subscribe?{' '}
-                  <Link to={`/subscription-payment?planId=${preferredPaidPlan.id}`}>
-                    Pay for {preferredPaidPlan.plan_name} now
-                  </Link>
-                  .
-                </p>
-              ) : null}
-            </section>
-          ) : (
-          usesNativeStore ? (
+          {usesNativeStore ? (
           <section className="stack-panel auth-panel trial-expired-payment-methods" aria-label="App store subscription">
             <h2>{selectedNativeProduct?.title ?? (usesAndroidStore ? 'Google Play Subscription' : 'App Store Subscription')}</h2>
             <p>{selectedNativeProduct?.description ?? 'This plan is not yet available from the app store.'}</p>
@@ -1482,8 +1418,6 @@ export default function SubscriptionPaymentPage() {
             </div>
           </section>
           </>
-          )
-          
           )}
         </>
       ) : null}

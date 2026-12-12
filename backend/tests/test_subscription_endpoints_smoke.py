@@ -387,7 +387,7 @@ def test_public_plans_endpoint_lists_only_active_public_plans_smoke(
     assert rows[0]["plan_code"] == "FREE"
 
 
-def test_free_plan_activates_two_day_internal_trial_once(
+def test_free_plan_creates_permanent_active_subscription_once(
     client: TestClient,
     fake_db: FakeSession,
     subscriber_headers,
@@ -417,17 +417,19 @@ def test_free_plan_activates_two_day_internal_trial_once(
     first_response = client.post("/api/subscriptions/create-free", headers=subscriber_headers, json={})
 
     assert first_response.status_code == 200
-    trial = first_response.json()
-    assert trial["status"] == "TRIAL"
-    assert trial["subscription_type"] == "FREE"
-    assert date.fromisoformat(trial["trial_end"]) - date.fromisoformat(trial["trial_start"]) == timedelta(days=2)
-    assert account.subscription_id == trial["id"]
+    free_subscription = first_response.json()
+    assert free_subscription["status"] == "ACTIVE"
+    assert free_subscription["subscription_type"] == "FREE"
+    assert free_subscription["trial_start"] is None
+    assert free_subscription["trial_end"] is None
+    assert account.subscription_id == free_subscription["id"]
+    assert account.account_access_expires_at is None
     first_expiry = account.account_access_expires_at
 
     second_response = client.post("/api/subscriptions/create-free", headers=subscriber_headers, json={})
 
     assert second_response.status_code == 200
-    assert second_response.json()["id"] == trial["id"]
+    assert second_response.json()["id"] == free_subscription["id"]
     assert account.account_access_expires_at == first_expiry
 
 
@@ -457,6 +459,49 @@ def test_subscriber_cannot_list_all_subscriptions_smoke(
     list_response = client.get("/api/subscriptions", headers=subscriber_headers)
 
     assert list_response.status_code == 403
+
+
+def test_subscriber_cannot_self_activate_paid_subscription_smoke(
+    client: TestClient,
+    fake_db: FakeSession,
+    subscriber_headers,
+):
+    response = client.post(
+        "/api/subscriptions",
+        headers=subscriber_headers,
+        json={
+            "subscription_no": "SUB-UNVERIFIED-PAID",
+            "plan_id": 1,
+            "status": "ACTIVE",
+            "subscription_type": "PAID",
+            "subscription_start": date.today().isoformat(),
+        },
+    )
+
+    assert response.status_code == 403
+    assert fake_db.rows_by_model.get(Subscription, []) == []
+
+
+def test_subscriber_can_create_pending_paid_subscription_smoke(
+    client: TestClient,
+    fake_db: FakeSession,
+    subscriber_headers,
+):
+    response = client.post(
+        "/api/subscriptions",
+        headers=subscriber_headers,
+        json={
+            "subscription_no": "SUB-PENDING-PAID",
+            "plan_id": 1,
+            "status": "SUSPENDED",
+            "subscription_type": "PAID",
+            "subscription_start": date.today().isoformat(),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "SUSPENDED"
+    assert response.json()["subscription_type"] == "PAID"
 
 
 def test_subscriber_can_fetch_own_subscription_me_smoke(

@@ -243,7 +243,8 @@ def test_register_endpoint_assigns_normal_user_access(app_client, subscriber_typ
     assert "admin" not in response.json()["user"]["roles"]
     assert response.json()["access_token"]
     assert response.json()["refresh_token"]
-    assert response.json()["user"]["account_access_expires_at"] is not None
+    assert response.json()["user"]["account_access_expires_at"] is None
+    assert response.json()["user"]["access_state"] == "FREE"
     assert len(fake_db.rows_by_model[User]) == 1
     registered_user = fake_db.rows_by_model[User][0]
     assert registered_user.role == expected_role
@@ -527,7 +528,7 @@ def test_login_does_not_call_turnstile(app_client, monkeypatch):
     assert response.status_code == 200
 
 
-def test_login_restores_legacy_expired_trial_account_without_locking(app_client):
+def test_login_treats_legacy_expired_trial_account_as_free(app_client):
     client, auth_module, fake_db = app_client
 
     user = User(
@@ -553,8 +554,8 @@ def test_login_restores_legacy_expired_trial_account_without_locking(app_client)
     assert response.json()["access_token"]
     assert response.json()["refresh_token"]
     assert response.json()["user"]["is_active"] is True
-    assert response.json()["user"]["access_state"] == "EXPIRED"
-    assert response.json()["user"]["payment_required"] is True
+    assert response.json()["user"]["access_state"] == "FREE"
+    assert response.json()["user"]["payment_required"] is False
     assert user.is_active is True
     assert user.account_status == "ACTIVE"
     assert len(fake_db.rows_by_model[AuthSession]) == 1

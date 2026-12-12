@@ -7,7 +7,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   createFreeSubscription,
   getErrorMessage,
-  listPublicSubscriptionPlans,
   loginWithApple,
   loginWithGoogle,
   register,
@@ -21,8 +20,6 @@ import {
 import { APP_CONFIG } from '../../config'
 import { getStoreBillingPolicy } from '../../billingDistribution'
 import { getNativeGooglePlatform, isNativeGoogleSignIn, requestGoogleSignInToken } from '../../googleAuth'
-
-type RegisterSubscriptionPlan = 'FREE_TRIAL' | 'STARTER'
 
 type RegistrationNavigationState = {
   registrationMethod?: 'apple' | 'google' | 'email'
@@ -146,7 +143,6 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [subscriberType, setSubscriberType] = useState<RegisterSubscriberType>('borrower')
-  const [subscriptionPlan, setSubscriptionPlan] = useState<RegisterSubscriptionPlan>('FREE_TRIAL')
   const [lenderDataSharingConsent, setLenderDataSharingConsent] = useState(false)
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false)
@@ -167,18 +163,8 @@ export default function RegisterPage() {
   }
 
   const continueAfterRegistration = async (userId: number) => {
-    if (subscriptionPlan === 'FREE_TRIAL') {
-      await createFreeSubscription({ user_id: userId })
-      openBuildProfile()
-      return
-    }
-
-    const plans = await listPublicSubscriptionPlans()
-    const selectedPaidPlan = plans.find((plan) => plan.plan_code === 'SINGLE_PROFILE')
-    if (!selectedPaidPlan) {
-      throw new Error('The Subscriber Single Profile payment plan is currently unavailable.')
-    }
-    navigate(`/subscription-payment?planId=${selectedPaidPlan.id}`, { replace: true })
+    await createFreeSubscription({ user_id: userId })
+    openBuildProfile()
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -401,40 +387,6 @@ export default function RegisterPage() {
               </div>
             </fieldset>
 
-            <fieldset className="auth-role-fieldset">
-              <legend>Subscription Plan</legend>
-              <p className="auth-role-copy">
-                Default subscription plan for new accounts.
-              </p>
-              <div className="auth-role-options subscription-plan-options">
-                <label className="auth-role-option">
-                  <input
-                    type="radio"
-                    name="subscription-plan"
-                    value="FREE_TRIAL"
-                    checked={subscriptionPlan === 'FREE_TRIAL'}
-                    onChange={() => setSubscriptionPlan('FREE_TRIAL')}
-                  />
-                  <span>
-                    <strong>Free</strong>
-                    <small>Trial for 2 days</small>
-                  </span>
-                </label>
-                <label className="auth-role-option">
-                  <input
-                    type="radio"
-                    name="subscription-plan"
-                    value="STARTER"
-                    checked={subscriptionPlan === 'STARTER'}
-                    onChange={() => setSubscriptionPlan('STARTER')}
-                  />
-                  <span>
-                    <strong>Starter</strong>
-                    <small>{isIosNativeApp ? 'Price shown by Apple before purchase' : 'Php 160.00 per month'}</small>
-                  </span>
-                </label>
-              </div>
-            </fieldset>
           </>
         ) : null}
       </div>

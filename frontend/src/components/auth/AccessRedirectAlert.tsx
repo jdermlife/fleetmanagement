@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 export const CREATE_ACCOUNT_REQUIRED_MESSAGE = 'Please create an account'
-export const PAID_ACCESS_REQUIRED_MESSAGE = 'Please skip the trial and make a payment'
+export const PAID_ACCESS_REQUIRED_MESSAGE = 'A paid subscription is required to access this page.'
 
 interface AccessRedirectAlertProps {
   children?: ReactNode

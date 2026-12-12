@@ -102,7 +102,7 @@ export default function LandingPage() {
               </p>
               <div className="landing-hero-actions">
                 <Link className="landing-primary-action" to="/register">
-                  Start Free Trial <ArrowRight size={18} aria-hidden="true" />
+                  Create Free Account <ArrowRight size={18} aria-hidden="true" />
                 </Link>
               </div>
               <p className="landing-trust-line">
@@ -155,11 +155,11 @@ export default function LandingPage() {
           </ul>
         </section>
 
-        <section className="landing-trial" id="trial" aria-labelledby="trial-title">
+        <section className="landing-trial" id="free-access" aria-labelledby="free-access-title">
           <div className="landing-trial-copy">
-            <p>Complimentary access</p>
-            <h2 id="trial-title">Explore FILSCORE with a 2-day free trial.</h2>
-            <span>Build your profile, review your dashboard, and experience the premium financial tools before committing.</span>
+            <p>Free account access</p>
+            <h2 id="free-access-title">Build your FILSCORE profile for free.</h2>
+            <span>Your free account does not expire. Subscribe only when you need protected reports and premium tools.</span>
           </div>
           <div className="landing-trial-actions">
             <Link className="landing-primary-action" to="/register">

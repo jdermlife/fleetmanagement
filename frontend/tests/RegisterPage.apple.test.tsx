@@ -199,44 +199,15 @@ describe('RegisterPage Apple sign-up', () => {
     expect(screen.getByText('Use Sign in with Apple in the iOS app.')).toBeTruthy()
   })
 
-  it('allows the Starter subscription plan to be selected', async () => {
+  it('does not require a subscription plan during registration', () => {
     render(
       <MemoryRouter initialEntries={['/register']}>
         <RegisterPage />
       </MemoryRouter>
     )
 
-    const freePlan = screen.getByRole('radio', { name: /free\s*trial for 2 days/i })
-    const starterPlan = screen.getByRole('radio', { name: /starter\s*php 160\.00 per month/i })
-
-    expect((freePlan as HTMLInputElement).checked).toBe(true)
-    expect((starterPlan as HTMLInputElement).checked).toBe(false)
-
-    await userEvent.click(starterPlan)
-
-    expect((freePlan as HTMLInputElement).checked).toBe(false)
-    expect((starterPlan as HTMLInputElement).checked).toBe(true)
-  })
-
-  it('routes a paid registration to payment without activating the free trial', async () => {
-    mockRequestAppleSignInToken.mockResolvedValue({ idToken: 'apple-identity-token-123' })
-    mockLoginWithApple.mockResolvedValue({
-      user: { id: 9, role: 'subscriber_borrower' },
-    })
-    render(
-      <MemoryRouter initialEntries={['/register']}>
-        <RegisterPage />
-      </MemoryRouter>
-    )
-
-    const user = await completeAppleRegistrationChoices()
-    await user.click(screen.getByRole('radio', { name: /starter\s*php 160\.00 per month/i }))
-    await user.click(screen.getByRole('button', { name: 'Sign up with Apple' }))
-
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith('/subscription-payment?planId=2', { replace: true })
-    })
-    expect(mockCreateFreeSubscription).not.toHaveBeenCalled()
+    expect(screen.queryByRole('group', { name: /subscription plan/i })).toBeNull()
+    expect(screen.queryByText(/trial for 2 days/i)).toBeNull()
   })
 
   it('orders Apple before Google and reveals credential fields from Other Email', async () => {
@@ -353,7 +324,7 @@ describe('RegisterPage Apple sign-up', () => {
     )
   })
 
-  it('uses Borrower and Free Trial defaults when iOS options are hidden', async () => {
+  it('uses the Borrower default when iOS options are hidden', async () => {
     nativePlatform.value = 'ios'
     mockRequestAppleSignInToken.mockResolvedValue({ idToken: 'apple-identity-token-123' })
     mockLoginWithApple.mockResolvedValue({

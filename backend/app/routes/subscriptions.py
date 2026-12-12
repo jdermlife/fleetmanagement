@@ -1600,25 +1600,23 @@ def create_free_subscription(
             .first()
         )
         if existing_free is not None:
-            if existing_free.status == "PENDING":
-                trial_start = date.today()
-                existing_free.status = "TRIAL"
-                existing_free.trial_start = trial_start
-                existing_free.trial_end = trial_start + timedelta(days=2)
-                existing_free.subscription_start = trial_start
-                existing_free.auto_renew = False
-                account = db.query(User).filter(User.id == target_user_id).first()
-                if account is not None:
-                    account.subscription_id = existing_free.id
-                    configure_new_account_access(account)
-                db.commit()
-                db.refresh(existing_free)
+            existing_free.status = "ACTIVE"
+            existing_free.trial_start = None
+            existing_free.trial_end = None
+            existing_free.subscription_start = existing_free.subscription_start or date.today()
+            existing_free.auto_renew = False
+            account = db.query(User).filter(User.id == target_user_id).first()
+            if account is not None:
+                account.subscription_id = existing_free.id
+                configure_new_account_access(account)
+            db.commit()
+            db.refresh(existing_free)
             return _serialize_subscription(existing_free)
 
         existing_entitlement = (
             db.query(Subscription)
             .filter(Subscription.user_id == target_user_id)
-            .filter(Subscription.status.in_(["TRIAL", "ACTIVE"]))
+            .filter(Subscription.status == "ACTIVE")
             .order_by(Subscription.created_at.desc())
             .first()
         )
@@ -1629,16 +1627,15 @@ def create_free_subscription(
         if free_plan is None:
             raise HTTPException(status_code=422, detail="No subscription plans are configured")
 
-        trial_start = date.today()
         row = Subscription(
             subscription_no=_build_subscription_no("FREE"),
             user_id=target_user_id,
             plan_id=free_plan.id,
-            status="TRIAL",
+            status="ACTIVE",
             subscription_type="FREE",
-            trial_start=trial_start,
-            trial_end=trial_start + timedelta(days=2),
-            subscription_start=trial_start,
+            trial_start=None,
+            trial_end=None,
+            subscription_start=date.today(),
             auto_renew=False,
         )
         db.add(row)
@@ -1746,6 +1743,17 @@ def create_subscription(
 ):
     db = _session_with_rls(user)
     try:
+        if "TRIAL" in {payload.status.upper(), payload.subscription_type.upper()}:
+            raise HTTPException(status_code=400, detail="Trial subscriptions are no longer supported")
+
+        if not _is_admin(user) and (
+            payload.status != "SUSPENDED" or payload.subscription_type != "PAID"
+        ):
+            raise HTTPException(
+                status_code=403,
+                detail="Paid subscriptions are activated only after verified payment",
+            )
+
         existing = db.query(Subscription).filter(Subscription.subscription_no == payload.subscription_no).first()
         if existing:
             raise HTTPException(status_code=409, detail="Subscription number already exists")
@@ -1777,6 +1785,8 @@ def update_subscription(
         updates = payload.model_dump(exclude_unset=True)
         if not _is_admin(user) and "user_id" in updates:
             raise HTTPException(status_code=403, detail="Cannot reassign subscription ownership")
+        if any((updates.get(field) or "").upper() == "TRIAL" for field in ("status", "subscription_type")):
+            raise HTTPException(status_code=400, detail="Trial subscriptions are no longer supported")
 
         for key, value in updates.items():
             setattr(row, key, value)

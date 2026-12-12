@@ -58,7 +58,7 @@ export default function SubscriptionManagementPage() {
   const [selectedProviderId, setSelectedProviderId] = useState<number | ''>('')
   const [subscriptionStart, setSubscriptionStart] = useState(toDateValue(''))
   const [subscriptionStatus, setSubscriptionStatus] = useState<'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'CANCELLED'>('ACTIVE')
-  const [subscriptionType, setSubscriptionType] = useState<'FREE' | 'TRIAL' | 'PAID' | 'LIFETIME'>('TRIAL')
+  const [subscriptionType, setSubscriptionType] = useState<'FREE' | 'TRIAL' | 'PAID' | 'LIFETIME'>('PAID')
 
   const [featureCode, setFeatureCode] = useState('')
   const [featureName, setFeatureName] = useState('')
@@ -68,7 +68,7 @@ export default function SubscriptionManagementPage() {
   const [editPlanPublic, setEditPlanPublic] = useState(true)
   const [editSubscriptionId, setEditSubscriptionId] = useState<number | ''>('')
   const [editSubscriptionStatus, setEditSubscriptionStatus] = useState<'TRIAL' | 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'CANCELLED'>('ACTIVE')
-  const [editSubscriptionType, setEditSubscriptionType] = useState<'FREE' | 'TRIAL' | 'PAID' | 'LIFETIME'>('TRIAL')
+  const [editSubscriptionType, setEditSubscriptionType] = useState<'FREE' | 'TRIAL' | 'PAID' | 'LIFETIME'>('PAID')
   const [editRenewalCount, setEditRenewalCount] = useState('0')
   const [editCurrentUsers, setEditCurrentUsers] = useState('1')
 
@@ -93,14 +93,14 @@ export default function SubscriptionManagementPage() {
     scope: 'subscription-create',
     entityKey: 'default',
     value: { subscriptionNo, selectedPlanId, selectedProviderId, subscriptionStart, subscriptionStatus, subscriptionType },
-    defaults: { subscriptionNo: '', selectedPlanId: '' as number | '', selectedProviderId: '' as number | '', subscriptionStart: toDateValue(''), subscriptionStatus: 'ACTIVE' as typeof subscriptionStatus, subscriptionType: 'TRIAL' as typeof subscriptionType },
+    defaults: { subscriptionNo: '', selectedPlanId: '' as number | '', selectedProviderId: '' as number | '', subscriptionStart: toDateValue(''), subscriptionStatus: 'ACTIVE' as typeof subscriptionStatus, subscriptionType: 'PAID' as typeof subscriptionType },
     onHydrate: (draft) => {
       setSubscriptionNo(draft.subscriptionNo)
       setSelectedPlanId(draft.selectedPlanId)
       setSelectedProviderId(draft.selectedProviderId)
       setSubscriptionStart(draft.subscriptionStart)
-      setSubscriptionStatus(draft.subscriptionStatus)
-      setSubscriptionType(draft.subscriptionType)
+      setSubscriptionStatus(draft.subscriptionStatus === 'TRIAL' ? 'ACTIVE' : draft.subscriptionStatus)
+      setSubscriptionType(draft.subscriptionType === 'TRIAL' ? 'PAID' : draft.subscriptionType)
     },
   })
   const featureAutosave = useAutosaveDraft({
@@ -129,7 +129,7 @@ export default function SubscriptionManagementPage() {
     scope: 'subscription-edit',
     entityKey: 'default',
     value: { editSubscriptionId, editSubscriptionStatus, editSubscriptionType, editRenewalCount, editCurrentUsers },
-    defaults: { editSubscriptionId: '' as number | '', editSubscriptionStatus: 'ACTIVE' as typeof editSubscriptionStatus, editSubscriptionType: 'TRIAL' as typeof editSubscriptionType, editRenewalCount: '0', editCurrentUsers: '1' },
+    defaults: { editSubscriptionId: '' as number | '', editSubscriptionStatus: 'ACTIVE' as typeof editSubscriptionStatus, editSubscriptionType: 'PAID' as typeof editSubscriptionType, editRenewalCount: '0', editCurrentUsers: '1' },
     onHydrate: (draft) => {
       setEditSubscriptionId(draft.editSubscriptionId)
       setEditSubscriptionStatus(draft.editSubscriptionStatus)
@@ -244,7 +244,7 @@ export default function SubscriptionManagementPage() {
       setSelectedProviderId('')
       setSubscriptionStart(toDateValue(''))
       setSubscriptionStatus('ACTIVE')
-      setSubscriptionType('TRIAL')
+      setSubscriptionType('PAID')
       await loadData()
       setStatusMessage('Subscription created.')
     } catch (error) {
@@ -494,7 +494,6 @@ export default function SubscriptionManagementPage() {
                   )
                 }
               >
-                <option value="TRIAL">TRIAL</option>
                 <option value="ACTIVE">ACTIVE</option>
                 <option value="SUSPENDED">SUSPENDED</option>
                 <option value="EXPIRED">EXPIRED</option>
@@ -508,7 +507,6 @@ export default function SubscriptionManagementPage() {
                 onChange={(event) => setSubscriptionType(event.target.value as 'FREE' | 'TRIAL' | 'PAID' | 'LIFETIME')}
               >
                 <option value="FREE">FREE</option>
-                <option value="TRIAL">TRIAL</option>
                 <option value="PAID">PAID</option>
                 <option value="LIFETIME">LIFETIME</option>
               </select>

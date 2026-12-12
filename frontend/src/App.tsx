@@ -121,7 +121,6 @@ const SubscriptionManagementPage = lazyWithRetry(() => import('./pages/subscript
 const SubscriptionPaymentPage = lazyWithRetry(() => import('./pages/subscriptions/SubscriptionPaymentPage'))
 const PaymentSuccessPage = lazyWithRetry(() => import('./pages/subscriptions/PaymentSuccessPage'))
 const PaymentCancelPage = lazyWithRetry(() => import('./pages/payment/cancel'))
-const TrialExpiredReminderPage = lazy(() => import('./pages/subscriptions/TrialExpiredReminderPage'))
 const BillingPage = lazyWithRetry(() => import('./pages/subscriptions/BillingPage'))
 const RiskManagementPage = lazy(() => import('./pages/governance/RiskManagementPage'))
 const CompliancePage = lazy(() => import('./pages/governance/CompliancePage'))
@@ -187,7 +186,6 @@ const menuLinks: MenuLink[] = [
   { id: 'profile-search', label: 'Public Profile Search' },
   { id: 'about-filscore-mobile', label: 'About FILSCORE for Apps' },
   { id: 'subscription-payment', label: 'Subscription Payment' },
-  { id: 'trial-expired', label: 'Trial Expired Reminder' },
 ]
 
 const AUTH_PATH_PREFIXES = ['/login', '/register', '/forgot-password', '/reset-password']
@@ -337,7 +335,7 @@ function LendingScorecardAccessGate({
         </div>
         <RegistrationAccessNotice
           title="Register to access Credit Health Scorecard"
-          description="Profile is required as basis of Credit Health assessment. Enjoy a complimentary 2‑day trial to explore all premium features before committing."
+          description="Create a free account and build your profile. Payment is required only for protected reports and premium tools."
         />
       </div>
     )
@@ -585,7 +583,6 @@ const adminMenus = [
   'profile-search',
   'about-filscore-mobile',
   'subscription-payment',
-  'trial-expired',
 ]
 
 const subscriberHiddenMenus = [
@@ -605,7 +602,6 @@ const subscriberHiddenMenus = [
   'admin-roles',
   'admin-permissions',
   'about-filscore-mobile',
-  'trial-expired',
 ]
 
 const subscriberAlwaysVisibleMenus = [
@@ -1334,7 +1330,7 @@ const isSignedIn = authReady && Boolean(currentUser)
                     </div>
                     <RegistrationAccessNotice
                       title="Create  profile"
-                      description="Profile is required as basis of financial position, analysis, scores and recommendations.Enjoy a complimentary 2‑day trial to explore all premium features before committing."
+                      description="Create a free account to build the financial profile used for analysis, scores, and recommendations."
                     />
                   </div>
                 )
@@ -1565,7 +1561,7 @@ const isSignedIn = authReady && Boolean(currentUser)
                     </div>
                     <RegistrationAccessNotice
                       title="Create Account  to access Resource Optimizer"
-                      description="Profile is required as basis of monitoring resources triggers and receiving optimization recommendations.Enjoy a complimentary 2‑day trial."
+                      description="Create a free account to build the profile used for monitoring triggers and optimization recommendations."
                     />
                   </div>
                 )
@@ -1588,7 +1584,7 @@ const isSignedIn = authReady && Boolean(currentUser)
                     </div>
                     <RegistrationAccessNotice
                       title="Create Profile to access Bill Manager"
-                      description="Create account as reference to organize bills, monitor due dates, and receive timely payment reminders.Enjoy a complimentary 2‑day trial."
+                      description="Create a free account to organize bills, monitor due dates, and receive timely payment reminders."
                     />
                   </div>
                 )
@@ -1629,7 +1625,7 @@ const isSignedIn = authReady && Boolean(currentUser)
                     </div>
                     <RegistrationAccessNotice
                       title="Register to access Wealth Builder"
-                      description="Financial profile is required to build net worth position, set financial goals, and receive specific wealth management recommendations.Enjoy a complimentary 2‑day trial."
+                      description="Create a free account to build your net worth position, set financial goals, and receive wealth management recommendations."
                     />
                   </div>
                 )
@@ -1812,12 +1808,12 @@ const isSignedIn = authReady && Boolean(currentUser)
 
             <Route
               path="/trial-expired"
-              element={<TrialExpiredReminderPage />}
+              element={<Navigate to="/subscription-payment" replace />}
             />
 
             <Route
               path="/trial-expired/payment"
-              element={<SubscriptionPaymentPage />}
+              element={<Navigate to="/subscription-payment" replace />}
             />
 
             <Route
@@ -1851,7 +1847,7 @@ const isSignedIn = authReady && Boolean(currentUser)
                     </div>
                     <RegistrationAccessNotice
                       title="Register to Unlock Your Financial Health"
-                      description="Enjoy a complimentary 2‑day trial."
+                      description="Create a free account to build your profile. Payment is required for protected reports and premium tools."
                     />
                   </div>
                 )

@@ -51,7 +51,7 @@ class SubscriptionCreate(BaseModel):
     subscription_start: date
     subscription_end: date | None = None
     auto_renew: bool = True
-    subscription_type: str = "TRIAL"
+    subscription_type: str = "PAID"
     payment_provider_id: int | None = None
     next_billing_date: date | None = None
     cancellation_reason: str | None = None
