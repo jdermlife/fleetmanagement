@@ -299,7 +299,7 @@ describe('RegisterPage Apple sign-up', () => {
         lenderDataSharingConsent: false,
         turnstileToken: 'turnstile-token-123',
       })
-      expect(mockNavigate).toHaveBeenCalledWith('/financial-health-summary', { replace: true })
+      expect(mockNavigate).toHaveBeenCalledWith('/build-profile', { replace: true })
     })
   })
 
@@ -445,6 +445,6 @@ describe('RegisterPage Apple sign-up', () => {
     })
     expect(window.localStorage.getItem('fms:journey:minimized')).toBeNull()
     expect(window.localStorage.getItem('fms:journey:do-not-show')).toBeNull()
-    expect(mockNavigate).toHaveBeenCalledWith('/financial-health-summary', { replace: true })
+    expect(mockNavigate).toHaveBeenCalledWith('/build-profile', { replace: true })
   })
 })

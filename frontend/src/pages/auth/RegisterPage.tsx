@@ -157,16 +157,16 @@ export default function RegisterPage() {
   const [turnstileToken, setTurnstileToken] = useState('')
   const [turnstileResetKey, setTurnstileResetKey] = useState(0)
 
-  const openFinancialHealthJourney = () => {
+  const openBuildProfile = () => {
     window.localStorage.removeItem('fms:journey:minimized')
     window.localStorage.removeItem('fms:journey:do-not-show')
-    navigate('/financial-health-summary', { replace: true })
+    navigate('/build-profile', { replace: true })
   }
 
   const continueAfterRegistration = async (userId: number) => {
     if (subscriptionPlan === 'FREE_TRIAL') {
       await createFreeSubscription({ user_id: userId })
-      openFinancialHealthJourney()
+      openBuildProfile()
       return
     }
 
