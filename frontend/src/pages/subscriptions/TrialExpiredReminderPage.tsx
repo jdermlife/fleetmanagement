@@ -56,15 +56,10 @@ export default function TrialExpiredReminderPage() {
           Your 2-day free trial will expire in 8 hours. Choose a subscription plan now to keep
           uninterrupted access.
         </p>
-      ) : isExpired ? (
-        <p className="intro">
-          Your account remains active after the trial. Select a subscription plan to access
-          features that require payment.
-        </p>
       ) : (
         <p className="intro">
-          Your 2-day free trial has expired. You have 24 hours to complete payment and keep your
-          account active. Select a subscription plan below to continue.
+          Your free trial has expired. Select a subscription plan to access paid reports and
+          subscriber pages.
         </p>
       ) }
 

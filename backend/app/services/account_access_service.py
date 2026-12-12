@@ -11,7 +11,7 @@ from app.services.notification_service import queue_notification
 
 TRIAL_VALIDITY_HOURS = int(os.getenv("ACCOUNT_TRIAL_VALIDITY_HOURS", "48"))
 TRIAL_REMINDER_HOURS = int(os.getenv("ACCOUNT_TRIAL_REMINDER_HOURS", "8"))
-TRIAL_GRACE_HOURS = int(os.getenv("ACCOUNT_TRIAL_GRACE_HOURS", "24"))
+TRIAL_GRACE_HOURS = 0
 PAID_VALIDITY_DAYS = int(os.getenv("ACCOUNT_PAID_VALIDITY_DAYS", "31"))
 DISABLED_ACCOUNT_NOTICE = (
     "Please contact your administrator or support to request reactivation or "
