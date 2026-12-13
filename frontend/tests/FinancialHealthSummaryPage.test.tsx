@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -40,6 +40,7 @@ import FinancialHealthSummaryPage from '../src/pages/scoring/FinancialHealthSumm
 describe('FinancialHealthSummaryPage', () => {
   afterEach(() => {
     cleanup()
+    vi.useRealTimers()
     vi.unstubAllGlobals()
   })
   beforeEach(() => {
@@ -73,6 +74,24 @@ describe('FinancialHealthSummaryPage', () => {
     expect(within(journeyItems[0]).getByRole('button', { name: 'Create / Update Profile' })).toBeTruthy()
     expect(within(journeyItems[1]).getByRole('heading', { name: '2. Loan & Wealth Ready?' })).toBeTruthy()
     expect(within(journeyItems[1]).getByRole('button', { name: 'Launch Credit Health' })).toBeTruthy()
+  })
+
+  it('automatically closes the Financial Health Journey after two seconds', () => {
+    vi.useFakeTimers()
+    render(
+      <MemoryRouter>
+        <FinancialHealthSummaryPage />
+      </MemoryRouter>,
+    )
+
+    const dialogName = 'Welcome to Your Financial Health Journey!'
+    expect(screen.getByRole('dialog', { name: dialogName })).toBeTruthy()
+
+    act(() => vi.advanceTimersByTime(1999))
+    expect(screen.getByRole('dialog', { name: dialogName })).toBeTruthy()
+
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.queryByRole('dialog', { name: dialogName })).toBeNull()
   })
 
   it('summarizes all eight Financial Health score sources at a glance', () => {

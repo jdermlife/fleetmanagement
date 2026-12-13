@@ -644,6 +644,16 @@ export default function FinancialHealthSummaryPage() {
   })
 
   useEffect(() => {
+    if (isJourneyMinimized || isJourneyDismissed) return
+
+    const autoCloseTimer = window.setTimeout(() => {
+      setIsJourneyMinimized(true)
+    }, 2000)
+
+    return () => window.clearTimeout(autoCloseTimer)
+  }, [isJourneyDismissed, isJourneyMinimized])
+
+  useEffect(() => {
     let disposed = false
 
     const loadNetWorthDraft = async () => {
