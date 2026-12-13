@@ -42,8 +42,8 @@ android {
         applicationId "com.quantech.filscore"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 10047
-        versionName "1.0.47"
+        versionCode 10048
+        versionName "1.0.48"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders = [ADMOB_APP_ID: admobAppId ?: googleTestAdmobAppId]
         aaptOptions {
