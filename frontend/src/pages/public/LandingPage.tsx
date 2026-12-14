@@ -177,12 +177,12 @@ export default function LandingPage() {
           <div>
             <h2>About Quantech International</h2>
             <p>
-              Quantech.International Solutions OPC builds practical digital systems that help
+              Quantech.International Solutions builds practical digital systems that help
               people and organizations use financial intelligence with greater clarity and confidence.
               Company  mission is to empower users with actionable insights, transforming complex financial data into clear, strategic decisions.
-              Quantech.International Solutions OPC is committed to delivering innovative financial solutions that drive informed decision-making.
-              Quantech.International Solutions head office is located at Level 6, Ayala Triangle Gardens Tower 2, Paseo de Roxas corner Makati Avenue, 
-              Bel Air 1209 City of Makati NCR, Fourth District Philippines. Quantech has offices in New York, London and Dubai.
+              Quantech.International Solutions  is committed to delivering innovative financial solutions that drive informed decision-making.
+              Quantech has offices in New York, London and Dubai. QT head office is located at Level 6, Ayala Triangle Gardens Tower 2, Paseo de Roxas corner Makati Avenue, 
+              Bel Air 1209 City of Makati NCR,  Philippines. 
             </p>
           </div>
         </div>
