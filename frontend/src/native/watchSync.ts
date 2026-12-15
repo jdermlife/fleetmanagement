@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import { indexNativeSpotlightItem } from './nativeExperience';
 
 export interface WatchSnapshot {
   updatedAt: string;
@@ -114,10 +115,38 @@ interface WatchSyncPlugin {
 const nativeWatchSync = registerPlugin<WatchSyncPlugin>('WatchSync');
 
 export const WatchSync: WatchSyncPlugin = {
-  updateSnapshot(options) {
+  async updateSnapshot(options) {
     if (!Capacitor.isNativePlatform()) {
-      return Promise.resolve({ saved: false, sent: false });
+      return { saved: false, sent: false };
     }
-    return nativeWatchSync.updateSnapshot(options);
+    const result = await nativeWatchSync.updateSnapshot(options);
+    if (Capacitor.getPlatform() === 'ios') {
+      const entries = [
+        {
+          identifier: 'financial-health-dashboard',
+          title: 'Financial Health',
+          description: 'Open your private Financial Health dashboard.',
+          url: 'https://filscore-ai.quantech.international/in-a-glance',
+        },
+      ];
+      if (options.snapshot.bills) {
+        entries.push({
+          identifier: 'bill-manager',
+          title: 'Bill Manager',
+          description: 'Review bills and payment reminders.',
+          url: 'https://filscore-ai.quantech.international/bill-reminder',
+        });
+      }
+      if (options.snapshot.budget || options.snapshot.budgetUtilization) {
+        entries.push({
+          identifier: 'budget-tracker',
+          title: 'Budget Tracker',
+          description: 'Review budget and expense progress.',
+          url: 'https://filscore-ai.quantech.international/budget-expense-tracker',
+        });
+      }
+      await Promise.allSettled(entries.map(indexNativeSpotlightItem));
+    }
+    return result;
   },
 };

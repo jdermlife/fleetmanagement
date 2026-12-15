@@ -10,6 +10,8 @@ import WorkflowVoiceGuidedEntry from '../../components/profile/WorkflowVoiceGuid
 import { useLoanApplicationsMetrics } from '../../hooks/useLoanApplicationsMetrics';
 import { useSelectedAnalysisEntity } from '../../hooks/useSelectedAnalysisEntity';
 import { WatchSync } from '../../native/watchSync';
+import { isNativeProductivityAvailable, nativeProductivity } from '../../native/nativeProductivity';
+import { triggerNativeHaptic } from '../../native/nativeExperience';
 import { computeBillPaymentHealthScore } from './billPaymentHealthEngine';
 import { buildBillReminderSnapshot } from './liveTrackerMetrics';
 import BillDueDateHeatMap from './BillDueDateHeatMap';
@@ -167,6 +169,21 @@ function formatEstimatedDueDayLabel(rawValue: string | undefined) {
   return `${day}${suffix} of the month`;
 }
 
+function nextMonthlyDueDate(rawValue: string | undefined) {
+  const requestedDay = Number(rawValue);
+  if (!Number.isInteger(requestedDay) || requestedDay < 1 || requestedDay > 31) {
+    return null;
+  }
+
+  const now = new Date();
+  const buildDate = (monthOffset: number) => {
+    const lastDay = new Date(now.getFullYear(), now.getMonth() + monthOffset + 1, 0).getDate();
+    return new Date(now.getFullYear(), now.getMonth() + monthOffset, Math.min(requestedDay, lastDay), 9);
+  };
+  const currentMonthDueDate = buildDate(0);
+  return currentMonthDueDate.getTime() > now.getTime() ? currentMonthDueDate : buildDate(1);
+}
+
 function getBillerStatus(dateCovered: string) {
   const now = new Date();
   const due = new Date(dateCovered);
@@ -284,6 +301,32 @@ export default function BillReminderPage() {
   const [step3RecordSavedAt, setStep3RecordSavedAt] = useState('');
   const [isBaselineAllocationFixed, setIsBaselineAllocationFixed] = useState(false);
   const [setupStatusMessage, setSetupStatusMessage] = useState('');
+
+  const handleAddBillerToCalendar = async (biller: BillerSetup) => {
+    const dueDate = nextMonthlyDueDate(biller.estimatedDueDay);
+    if (!dueDate) {
+      setSetupStatusMessage(`Set a valid due day for ${biller.company} before adding it to Calendar.`);
+      return;
+    }
+
+    try {
+      await nativeProductivity.addCalendarEvent({
+        title: `${biller.company} bill due`,
+        startAt: dueDate.toISOString(),
+        endAt: dueDate.toISOString(),
+        isAllDay: true,
+        notes: `${biller.utilityType} · Budgeted ${formatCurrency(biller.budgetedAmount)}`,
+        url: 'https://filscore-ai.quantech.international/bill-reminder',
+        reminderMinutesBefore: biller.emailReminder10DaysBefore ? 10 * 24 * 60 : 24 * 60,
+      });
+      await triggerNativeHaptic('success');
+      setSetupStatusMessage(`${biller.company} was added to Calendar.`);
+    } catch (calendarError) {
+      setSetupStatusMessage(calendarError instanceof Error
+        ? calendarError.message
+        : `Unable to add ${biller.company} to Calendar.`);
+    }
+  };
 
   const autosaveValue = useMemo<BillReminderDraft>(() => ({
     step,
@@ -1349,6 +1392,15 @@ export default function BillReminderPage() {
                           <td data-label="Status">{biller.status.label}</td>
                           <td data-label="Actions">
                             <div className="budget-workflow-inline-actions">
+                              {isNativeProductivityAvailable() ? (
+                                <button
+                                  type="button"
+                                  className="budget-dashboard-category-reset"
+                                  onClick={() => void handleAddBillerToCalendar(biller)}
+                                >
+                                  Add to Calendar
+                                </button>
+                              ) : null}
                               <button
                                 type="button"
                                 className="budget-dashboard-category-reset"

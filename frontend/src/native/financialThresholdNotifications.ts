@@ -6,6 +6,8 @@ export interface FinancialThresholdNotificationInput {
   dedupeKey: string;
   title: string;
   body: string;
+  route?: string;
+  badgeCount?: number;
 }
 
 export interface FinancialThresholdNotificationResult {

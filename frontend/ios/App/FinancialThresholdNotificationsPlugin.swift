@@ -12,16 +12,28 @@ public class FinancialThresholdNotificationsPlugin: CAPPlugin, CAPBridgedPlugin,
 
     private let categoryIdentifier = "FINANCIAL_THRESHOLD"
     private let deliveredKeyPrefix = "financial-threshold-alert:"
+    private let openActionIdentifier = "OPEN_FINANCIAL_VIEW"
+    private let snoozeActionIdentifier = "SNOOZE_FINANCIAL_ALERT"
 
     override public func load() {
         super.load()
 
         let center = UNUserNotificationCenter.current()
         center.delegate = self
+        let openAction = UNNotificationAction(
+            identifier: openActionIdentifier,
+            title: "Open",
+            options: [.foreground]
+        )
+        let snoozeAction = UNNotificationAction(
+            identifier: snoozeActionIdentifier,
+            title: "Remind Me Tomorrow",
+            options: []
+        )
         center.setNotificationCategories([
             UNNotificationCategory(
                 identifier: categoryIdentifier,
-                actions: [],
+                actions: [openAction, snoozeAction],
                 intentIdentifiers: [],
                 options: [.allowAnnouncement]
             )
@@ -66,6 +78,10 @@ public class FinancialThresholdNotificationsPlugin: CAPPlugin, CAPBridgedPlugin,
             content.body = body
             content.sound = .default
             content.categoryIdentifier = self.categoryIdentifier
+            content.userInfo = [
+                "route": call.getString("route") ?? "/in-a-glance"
+            ]
+            content.badge = NSNumber(value: max(0, call.getInt("badgeCount") ?? 1))
 
             let request = UNNotificationRequest(
                 identifier: "financial-threshold-\(dedupeKey)",
@@ -91,5 +107,32 @@ public class FinancialThresholdNotificationsPlugin: CAPPlugin, CAPBridgedPlugin,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
         completionHandler([.banner, .list, .sound])
+    }
+
+    public func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let content = response.notification.request.content
+        let route = content.userInfo["route"] as? String ?? "/in-a-glance"
+
+        switch response.actionIdentifier {
+        case openActionIdentifier, UNNotificationDefaultActionIdentifier:
+            UserDefaults(suiteName: "group.com.quantech.filscore")?
+                .set(route, forKey: "native.pendingRoute")
+        case snoozeActionIdentifier:
+            let snoozedContent = content.mutableCopy() as? UNMutableNotificationContent
+            let request = UNNotificationRequest(
+                identifier: "\(response.notification.request.identifier)-snoozed",
+                content: snoozedContent ?? content,
+                trigger: UNTimeIntervalNotificationTrigger(timeInterval: 24 * 60 * 60, repeats: false)
+            )
+            center.add(request)
+        default:
+            break
+        }
+
+        completionHandler()
     }
 }

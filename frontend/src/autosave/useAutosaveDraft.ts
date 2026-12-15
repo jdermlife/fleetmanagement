@@ -47,6 +47,11 @@ export async function prepareAutosavesForLogout(): Promise<void> {
   registrations.forEach((registration) => registration.clearLocalForLogout())
 }
 
+export async function flushActiveAutosaves(): Promise<void> {
+  const activeSaves = Array.from(activeAutosaves).map((registration) => registration.saveNow())
+  await Promise.allSettled([...Array.from(pendingAutosaveFlushes), ...activeSaves])
+}
+
 export async function prepareAutosavesForFastLogout(): Promise<void> {
   const registrations = Array.from(activeAutosaves)
   const activeSaves = registrations.map((registration) => registration.saveNow())

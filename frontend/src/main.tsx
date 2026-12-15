@@ -5,11 +5,14 @@ import { Capacitor } from '@capacitor/core'
 import { StatusBar, Style } from '@capacitor/status-bar'
 import { Keyboard, KeyboardResize } from '@capacitor/keyboard'
 import { SplashScreen } from '@capacitor/splash-screen'
+import { App as CapacitorApp } from '@capacitor/app'
 import App from './App'
 import { APP_CONFIG } from './config'
 import { DISTRIBUTION_CHANNEL } from './billingDistribution'
 import { initializeNativeGoogleSignIn } from './googleAuth'
 import { initializeNativeAds } from './nativeAds'
+import { flushActiveAutosaves } from './autosave/useAutosaveDraft'
+import { consumeNativePendingRoute } from './native/nativeExperience'
 import './index.css'
 
 const isNativeMobileApp = Capacitor.isNativePlatform()
@@ -28,6 +31,30 @@ const setupNativeMobileRuntime = async () => {
       await StatusBar.setOverlaysWebView({ overlay: false })
       await StatusBar.setStyle({ style: Style.Dark })
       await StatusBar.setBackgroundColor({ color: '#b8860b' })
+
+      const handleNativeActivation = async () => {
+        const { route, backgroundRefreshRequested } = await consumeNativePendingRoute()
+        if (route?.startsWith('/')) {
+          window.history.pushState({}, '', route)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
+        if (backgroundRefreshRequested || navigator.onLine) {
+          await flushActiveAutosaves()
+        }
+      }
+
+      await CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) void handleNativeActivation()
+      })
+      await CapacitorApp.addListener('appUrlOpen', ({ url }) => {
+        const route = new URL(url).pathname
+        if (route.startsWith('/')) {
+          window.history.pushState({}, '', route)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
+      })
+      window.addEventListener('online', () => void flushActiveAutosaves())
+      await handleNativeActivation()
     }
     await Keyboard.setResizeMode({ mode: KeyboardResize.Body })
     await SplashScreen.hide()

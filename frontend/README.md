@@ -117,6 +117,24 @@ Health ring reaches 90% (900 out of 1000) for a reporting month. Each threshold 
 delivered once per profile and period. Siri may announce these notifications when the
 user enables **Announce Notifications** for Financial Health FS in iOS Settings.
 
+### Native iOS Experience
+
+The iOS target also provides Home Screen and Lock Screen widgets, a privacy-sensitive
+Financial Health snapshot, bill or budget Live Activities, Siri/App Intents shortcuts,
+Spotlight entries, haptic feedback, native speech recognition, EventKit bill reminders,
+Quick Look PDF preview and markup, the iOS share sheet, Keychain-backed secure values,
+actionable threshold notifications, app icon badges, Universal Links, and background
+refresh handoff to the authenticated autosave client. iPad builds support multiple scenes,
+Split View orientations, pointer input, and Apple Pencil markup in Quick Look.
+
+Before archiving on macOS, confirm that the App and Financial Health Widgets targets use
+the same Apple team and App Group, enable Associated Domains for
+`filscore-ai.quantech.international`, and verify that the deployed
+`/.well-known/apple-app-site-association` response is reachable without redirects.
+Run `npm run mobile:sync:ios`, then build both targets in Xcode and exercise widgets,
+Live Activities, notification actions, Calendar permission, Speech permission, and PDF
+markup on a physical iPhone and iPad.
+
 ### Android Banner Ads
 
 Development Android builds use Google's official test banner and test app ID. For a release build:

@@ -22,9 +22,22 @@
 		CFC74E7830831000009C8B40 /* ReceiptScannerPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */; };
 		CFC74E7A30832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */; };
 		CFC74E7C30833000009C8B40 /* NativeDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7B30833000009C8B40 /* NativeDashboard.swift */; };
+		CFC74E7E30834000009C8B40 /* NativeExperiencePlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7D30834000009C8B40 /* NativeExperiencePlugin.swift */; };
+		CFC74E8030835000009C8B40 /* NativeProductivityPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E7F30835000009C8B40 /* NativeProductivityPlugin.swift */; };
+		CFC74E8230836000009C8B40 /* FinancialAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E8130836000009C8B40 /* FinancialAppIntents.swift */; };
+		CFC74E8430837000009C8B40 /* Financial Health Widgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CFC74E8330837000009C8B40 /* Financial Health Widgets.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		CFC74E9130838000009C8B40 /* BackgroundRefreshManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFC74E9030838000009C8B40 /* BackgroundRefreshManager.swift */; };
+		CFC74E9330839000009C8B40 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CFC74E9230839000009C8B40 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		CFC74E8530837000009C8B40 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CFC74E8930837000009C8B40;
+			remoteInfo = "Financial Health Widgets";
+		};
 		CFC74E6530714FFF009C8B40 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
@@ -35,6 +48,17 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		CFC74E8630837000009C8B40 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				CFC74E8430837000009C8B40 /* Financial Health Widgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		CFC74E6B30714FFF009C8B40 /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -68,9 +92,16 @@
 		CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReceiptScannerPlugin.swift; sourceTree = "<group>"; };
 		CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialThresholdNotificationsPlugin.swift; sourceTree = "<group>"; };
 		CFC74E7B30833000009C8B40 /* NativeDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDashboard.swift; sourceTree = "<group>"; };
+		CFC74E7D30834000009C8B40 /* NativeExperiencePlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeExperiencePlugin.swift; sourceTree = "<group>"; };
+		CFC74E7F30835000009C8B40 /* NativeProductivityPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeProductivityPlugin.swift; sourceTree = "<group>"; };
+		CFC74E8130836000009C8B40 /* FinancialAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialAppIntents.swift; sourceTree = "<group>"; };
+		CFC74E8330837000009C8B40 /* Financial Health Widgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Financial Health Widgets.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CFC74E9030838000009C8B40 /* BackgroundRefreshManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackgroundRefreshManager.swift; sourceTree = "<group>"; };
+		CFC74E9230839000009C8B40 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		CFC74E8730837000009C8B40 /* Financial Health Widgets */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Financial Health Widgets"; sourceTree = "<group>"; };
 		CFC74E5E30714FFD009C8B40 /* FINANCIAL HEALTH Watch Watch App */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "FINANCIAL HEALTH Watch Watch App"; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -96,6 +127,11 @@
 		504EC2FB1FED79650016851F = {
 			isa = PBXGroup;
 			children = (
+				CFC74E9030838000009C8B40 /* BackgroundRefreshManager.swift */,
+				CFC74E8730837000009C8B40 /* Financial Health Widgets */,
+				CFC74E8130836000009C8B40 /* FinancialAppIntents.swift */,
+				CFC74E7F30835000009C8B40 /* NativeProductivityPlugin.swift */,
+				CFC74E7D30834000009C8B40 /* NativeExperiencePlugin.swift */,
 				CFC74E7B30833000009C8B40 /* NativeDashboard.swift */,
 				CFC74E7930832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift */,
 				CFC74E7730831000009C8B40 /* ReceiptScannerPlugin.swift */,
@@ -112,6 +148,7 @@
 		504EC3051FED79650016851F /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				CFC74E8330837000009C8B40 /* Financial Health Widgets.appex */,
 				504EC3041FED79650016851F /* App.app */,
 				CFC74E5D30714FFD009C8B40 /* FINANCIAL HEALTH Watch Watch App.app */,
 			);
@@ -121,6 +158,7 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				CFC74E9230839000009C8B40 /* PrivacyInfo.xcprivacy */,
 				CFC74E7130728B21009C8B40 /* AppRelease.entitlements */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -154,11 +192,13 @@
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
 				CFC74E6B30714FFF009C8B40 /* Embed Watch Content */,
+				CFC74E8630837000009C8B40 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				CFC74E6630714FFF009C8B40 /* PBXTargetDependency */,
+				CFC74E8830837000009C8B40 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -167,6 +207,28 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		CFC74E8930837000009C8B40 /* Financial Health Widgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CFC74E8F30837000009C8B40 /* Build configuration list for PBXNativeTarget "Financial Health Widgets" */;
+			buildPhases = (
+				CFC74E8A30837000009C8B40 /* Sources */,
+				CFC74E8B30837000009C8B40 /* Frameworks */,
+				CFC74E8C30837000009C8B40 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				CFC74E8730837000009C8B40 /* Financial Health Widgets */,
+			);
+			name = "Financial Health Widgets";
+			packageProductDependencies = (
+			);
+			productName = "Financial Health Widgets";
+			productReference = CFC74E8330837000009C8B40 /* Financial Health Widgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 		CFC74E5C30714FFD009C8B40 /* FINANCIAL HEALTH Watch Watch App */ = {
 			isa = PBXNativeTarget;
@@ -236,11 +298,20 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				CFC74E5C30714FFD009C8B40 /* FINANCIAL HEALTH Watch Watch App */,
+				CFC74E8930837000009C8B40 /* Financial Health Widgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		CFC74E8C30837000009C8B40 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CFC74E9330839000009C8B40 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3021FED79650016851F /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -264,6 +335,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CFC74E8A30837000009C8B40 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		504EC3001FED79650016851F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -273,6 +351,10 @@
 				CFC74E7830831000009C8B40 /* ReceiptScannerPlugin.swift in Sources */,
 				CFC74E7A30832000009C8B40 /* FinancialThresholdNotificationsPlugin.swift in Sources */,
 				CFC74E7C30833000009C8B40 /* NativeDashboard.swift in Sources */,
+				CFC74E7E30834000009C8B40 /* NativeExperiencePlugin.swift in Sources */,
+				CFC74E8030835000009C8B40 /* NativeProductivityPlugin.swift in Sources */,
+				CFC74E8230836000009C8B40 /* FinancialAppIntents.swift in Sources */,
+				CFC74E9130838000009C8B40 /* BackgroundRefreshManager.swift in Sources */,
 				CFC74E7430728F24009C8B40 /* WatchSyncPlugin.swift in Sources */,
 				CFC74E58306FC0A9009C8B40 /* SceneDelegate.swift in Sources */,
 			);
@@ -288,6 +370,11 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		CFC74E8830837000009C8B40 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CFC74E8930837000009C8B40 /* Financial Health Widgets */;
+			targetProxy = CFC74E8530837000009C8B40 /* PBXContainerItemProxy */;
+		};
 		CFC74E6630714FFF009C8B40 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = CFC74E5C30714FFD009C8B40 /* FINANCIAL HEALTH Watch Watch App */;
@@ -315,6 +402,46 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		CFC74E8D3083700009C8B40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "Financial Health Widgets/FinancialHealthWidgets.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 34C869Z3H4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Financial Health Widgets/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quantech.filscore.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CFC74E8E3083700009C8B40 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "Financial Health Widgets/FinancialHealthWidgets.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10;
+				DEVELOPMENT_TEAM = 34C869Z3H4;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "Financial Health Widgets/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				MARKETING_VERSION = 1.0.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.quantech.filscore.widgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		504EC3141FED79650016851F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
@@ -574,6 +701,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CFC74E8F3083700009C8B40 /* Build configuration list for PBXNativeTarget "Financial Health Widgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CFC74E8D3083700009C8B40 /* Debug */,
+				CFC74E8E3083700009C8B40 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		504EC2FF1FED79650016851F /* Build configuration list for PBXProject "App" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

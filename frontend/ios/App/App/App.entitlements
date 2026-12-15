@@ -10,5 +10,10 @@
 	<array>
 		<string>group.com.quantech.filscore</string>
 	</array>
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:filscore-ai.quantech.international</string>
+		<string>webcredentials:filscore-ai.quantech.international</string>
+	</array>
 </dict>
 </plist>

@@ -41,16 +41,32 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.quantech.filscore.refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Financial Health FS uses the microphone to record meeting audio for transcription and minutes generation.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Financial Health FS uses the camera to scan receipts and extract expense details for your review.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Financial Health FS uses Face ID to protect financial values shown on the native dashboard.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Financial Health FS adds bill due dates that you choose to your calendar.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Financial Health FS adds bill due dates that you choose to your calendar.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Financial Health FS converts your spoken answers into text for guided financial workflows.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
-		<false/>
+		<true/>
 		<key>UISceneConfigurations</key>
 		<dict>
 			<key>UIWindowSceneSessionRoleApplication</key>
@@ -64,6 +80,10 @@
 			</array>
 		</dict>
 	</dict>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIRequiresFullScreen</key>
+	<false/>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

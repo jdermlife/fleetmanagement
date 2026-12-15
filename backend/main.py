@@ -315,6 +315,30 @@ app = FastAPI(
 )
 setup_observability(app)
 
+
+@app.get("/.well-known/apple-app-site-association", include_in_schema=False)
+def apple_app_site_association():
+    payload = {
+        "applinks": {
+            "details": [
+                {
+                    "appIDs": ["34C869Z3H4.com.quantech.filscore"],
+                    "components": [
+                        {"/": "/*", "comment": "Open FILSCORE routes in the iOS app"},
+                    ],
+                }
+            ]
+        },
+        "webcredentials": {
+            "apps": ["34C869Z3H4.com.quantech.filscore"],
+        },
+    }
+    return Response(
+        content=json.dumps(payload, separators=(",", ":")),
+        media_type="application/json",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
 configured_origins = get_configured_frontend_origins()
 origin_regex = get_frontend_origin_regex()
 

@@ -1,6 +1,7 @@
 import Foundation
 import Capacitor
 import WatchConnectivity
+import WidgetKit
 
 @objc(WatchSyncPlugin)
 public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -85,6 +86,8 @@ public class WatchSyncPlugin: CAPPlugin, CAPBridgedPlugin {
                 data,
                 forKey: snapshotKey
             )
+
+            WidgetCenter.shared.reloadAllTimelines()
 
         } catch {
 

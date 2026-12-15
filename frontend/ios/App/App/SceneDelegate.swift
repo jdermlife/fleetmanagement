@@ -89,5 +89,11 @@ class FinancialHealthViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(
             FinancialThresholdNotificationsPlugin()
         )
+        bridge?.registerPluginInstance(
+            NativeExperiencePlugin()
+        )
+        bridge?.registerPluginInstance(
+            NativeProductivityPlugin()
+        )
     }
 }

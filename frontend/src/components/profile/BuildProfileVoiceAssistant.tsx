@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
+import {
+  isNativeProductivityAvailable,
+  NativeSpeechRecognitionAdapter,
+} from '../../native/nativeProductivity'
+
 type SpeechRecognitionResultEvent = Event & {
   results: ArrayLike<{ 0: { transcript: string } }>
 }
@@ -167,7 +172,9 @@ export default function BuildProfileVoiceAssistant({
   const [isReviewing, setIsReviewing] = useState(false)
   const Recognition = typeof window === 'undefined'
     ? undefined
-    : window.SpeechRecognition || window.webkitSpeechRecognition
+    : isNativeProductivityAvailable()
+      ? NativeSpeechRecognitionAdapter as SpeechRecognitionConstructor
+      : window.SpeechRecognition || window.webkitSpeechRecognition
 
   const stopRecognition = () => {
     recognitionRef.current?.stop()
