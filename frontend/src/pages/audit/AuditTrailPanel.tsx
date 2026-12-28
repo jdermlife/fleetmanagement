@@ -520,7 +520,7 @@ function AuditTrailPanel() {
                 <strong>{performanceBand}</strong>
               </li>
               <li>
-                <span>Watchlist concerns</span>
+                <span>Watchlist concern</span>
                 <strong>{watchlistCount}</strong>
               </li>
               <li>
