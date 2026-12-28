@@ -836,7 +836,7 @@ export default function LifeProtectPage() {
         <div className="psychometric-hero-copy">
           <span className="psychometric-eyebrow">Protection Needs Assessment</span>
           <h1 id="life-protect-title">Life Protect</h1>
-          <p>Organize your protection priorities, health context, financial capacity, and family information in one guided assessment.</p>
+          <p>Organize your protection priorities, health context, financial harmony financial capacity, and family information in one guided assessment.</p>
         </div>
         <FinancialHealthJourneyMenu className="financial-health-journey-menu-in-hero" />
         <div className="life-protect-hero-mark" aria-hidden="true">
