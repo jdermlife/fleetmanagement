@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { fetchCurrentUser, getAuthToken, getMyStoreEntitlements, getMySubscription, logout, type LoginResponse } from './api'
@@ -17,6 +17,7 @@ import AccessRedirectAlert, {
 } from './components/auth/AccessRedirectAlert'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import AutosaveStatus from './components/AutosaveStatus'
+import AndroidNavigationAd from './components/AndroidNavigationAd'
 import FloatingChatbot from './components/ai/FloatingChatbot'
 import { synchronizeBuildProfileDraft } from './autosave/buildProfileSync'
 import { prepareAutosavesForFastLogout } from './autosave/useAutosaveDraft'
@@ -676,6 +677,7 @@ const isLandingRoute = location.pathname === '/'
 const isPaymentSuccessRoute = ['/payment-success', '/payment/success', '/payment/cancel'].includes(location.pathname)
 const shouldShowBackButton = !['/', '/dashboard', '/lending-scorecard', '/login'].includes(location.pathname)
 const isSignedIn = authReady && Boolean(currentUser)
+const navigationRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const token = getAuthToken()
@@ -798,7 +800,7 @@ const isSignedIn = authReady && Boolean(currentUser)
     <div className="app-shell">
       {/* TOP NAVIGATION */}
       {!isLoginRoute && !isLandingRoute ? (
-      <header className="sidebar">
+      <header className="sidebar" ref={navigationRef}>
         <div className="app-topbar-row">
           {/* BRAND */}
           <div className="app-brand-block">
@@ -1278,6 +1280,10 @@ const isSignedIn = authReady && Boolean(currentUser)
 
 </header>
       ) : null}
+      <AndroidNavigationAd
+        navigationRef={navigationRef}
+        enabled={!isAuthPath(location.pathname) && !isLandingRoute && !menuOpen}
+      />
   {/* PAGE CONTENT */}
       <main className={`content${isLoginRoute ? ' content-login' : ''}${isLandingRoute ? ' content-landing' : ''}`}>
         <Suspense fallback={<div className="card">Loading page...</div>}>

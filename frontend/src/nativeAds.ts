@@ -2,11 +2,12 @@ import {
   AdMob,
   AdmobConsentStatus,
   BannerAdPosition,
+  BannerAdPluginEvents,
   BannerAdSize,
   type AdmobConsentInfo,
   type BannerAdOptions,
 } from '@capacitor-community/admob'
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, type PluginListenerHandle } from '@capacitor/core'
 
 const ANDROID_TEST_BANNER_ID = 'ca-app-pub-3940256099942544/6300978111'
 const ANDROID_PRODUCTION_BANNER_ID = 'ca-app-pub-2001944410031596/5270129152'
@@ -14,6 +15,8 @@ const PRIVACY_OPTIONS_REQUIRED = 'REQUIRED'
 
 let latestConsentInfo: AdmobConsentInfo | null = null
 let consentInfoRequest: Promise<AdmobConsentInfo> | null = null
+let adsInitialized = false
+let bannerOperations: Promise<void> = Promise.resolve()
 
 const isNativeAndroid = () =>
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'
@@ -51,10 +54,10 @@ const getAndroidBannerConfig = () => {
 
 export const initializeNativeAds = async () => {
   if (!isNativeAndroid()) {
-    return
+    return false
   }
 
-  const bannerConfig = getAndroidBannerConfig()
+  if (adsInitialized) return true
 
   let consentInfo = await requestConsentInfo()
   if (consentInfo.isConsentFormAvailable && consentInfo.status === AdmobConsentStatus.REQUIRED) {
@@ -63,20 +66,75 @@ export const initializeNativeAds = async () => {
   }
 
   if (!consentInfo.canRequestAds) {
-    return
+    return false
   }
 
+  const bannerConfig = getAndroidBannerConfig()
   await AdMob.initialize({ initializeForTesting: bannerConfig.isTesting })
+  adsInitialized = true
+  return true
+}
 
-  const bannerOptions: BannerAdOptions = {
-    adId: bannerConfig.adId,
-    adSize: BannerAdSize.ADAPTIVE_BANNER,
-    position: BannerAdPosition.BOTTOM_CENTER,
-    margin: 0,
-    isTesting: bannerConfig.isTesting,
+function enqueueBannerOperation(operation: () => Promise<void>): void {
+  bannerOperations = bannerOperations.then(operation).catch((error: unknown) => {
+    console.error('[AdMob] Navigation banner failed:', error)
+  })
+}
+
+export function mountAndroidNavigationBanner(
+  top: number,
+  onHeightChange: (height: number) => void,
+): () => void {
+  if (!isNativeAndroid()) return () => undefined
+
+  let disposed = false
+  let bannerRequested = false
+  const listeners: PluginListenerHandle[] = []
+
+  const remove = async () => {
+    try {
+      if (bannerRequested) await AdMob.removeBanner()
+    } finally {
+      await Promise.all(listeners.map((listener) => listener.remove()))
+    }
   }
 
-  await AdMob.showBanner(bannerOptions)
+  enqueueBannerOperation(async () => {
+    if (disposed || !await initializeNativeAds() || disposed) return
+
+    try {
+      listeners.push(await AdMob.addListener(BannerAdPluginEvents.SizeChanged, ({ height }) => {
+        if (!disposed) onHeightChange(height)
+      }))
+      listeners.push(await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, (error) => {
+        console.error('[AdMob] Navigation banner could not load:', error)
+        if (!disposed) onHeightChange(0)
+      }))
+      if (disposed) return
+
+      const bannerConfig = getAndroidBannerConfig()
+      const bannerOptions: BannerAdOptions = {
+        adId: bannerConfig.adId,
+        adSize: BannerAdSize.ADAPTIVE_BANNER,
+        position: BannerAdPosition.TOP_CENTER,
+        margin: top,
+        isTesting: bannerConfig.isTesting,
+      }
+      bannerRequested = true
+      await AdMob.showBanner(bannerOptions)
+    } catch (error) {
+      if (!disposed) onHeightChange(0)
+      await remove()
+      bannerRequested = false
+      listeners.length = 0
+      throw error
+    }
+  })
+
+  return () => {
+    disposed = true
+    enqueueBannerOperation(remove)
+  }
 }
 
 export const isPrivacyOptionsFormRequired = async () => {

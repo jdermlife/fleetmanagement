@@ -172,7 +172,12 @@ Development Android builds use Google's official test banner and test app ID. Fo
 1. The production banner ad unit is configured as `ca-app-pub-2001944410031596/5270129152`. Set `VITE_ADMOB_ANDROID_BANNER_ID` before running `npm run mobile:sync` only when a deployment needs to override it.
 2. The Android AdMob app ID is configured as `ca-app-pub-2001944410031596~5389380784` in `android/gradle.properties` and is injected into the app manifest at build time.
 
-The banner appears at the bottom of the Android app after consent permits ad requests. It is not enabled on web or iOS.
+The Android adaptive banner appears below the top navigation, with space reserved
+so it does not cover page content. It is hidden on the landing, login,
+registration, forgot-password, and reset-password screens, and while the account
+menu is open. Navigation resizing and screen rotation reposition the banner.
+Ads are requested only after consent permits them. Advertising is not enabled on
+web or iOS. Rebuild and sync the Android assets before publishing this change.
 
 ## Authentication
 

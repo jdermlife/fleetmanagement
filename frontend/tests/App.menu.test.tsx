@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { mockFetchCurrentUser, mockGetAuthToken, mockGetMyStoreEntitlements, mockGetMySubscription, mockLogout, mockPrepareAutosavesForFastLogout, mockSynchronizeBuildProfileDraft, platform } = vi.hoisted(() => ({
+const { mockFetchCurrentUser, mockGetAuthToken, mockGetMyStoreEntitlements, mockGetMySubscription, mockLogout, mockPrepareAutosavesForFastLogout, mockSynchronizeBuildProfileDraft, mockMountNavigationBanner, platform } = vi.hoisted(() => ({
   mockFetchCurrentUser: vi.fn(),
   mockGetAuthToken: vi.fn(),
   mockGetMyStoreEntitlements: vi.fn(),
@@ -10,11 +10,21 @@ const { mockFetchCurrentUser, mockGetAuthToken, mockGetMyStoreEntitlements, mock
   mockLogout: vi.fn(),
   mockPrepareAutosavesForFastLogout: vi.fn(),
   mockSynchronizeBuildProfileDraft: vi.fn(),
+  mockMountNavigationBanner: vi.fn(),
   platform: { value: 'web' },
 }))
 
 vi.mock('@capacitor/core', () => ({
-  Capacitor: { getPlatform: () => platform.value },
+  Capacitor: {
+    getPlatform: () => platform.value,
+    isNativePlatform: () => platform.value !== 'web',
+  },
+}))
+
+vi.mock('../src/nativeAds', () => ({
+  mountAndroidNavigationBanner: mockMountNavigationBanner,
+  isPrivacyOptionsFormRequired: vi.fn().mockResolvedValue(false),
+  showPrivacyOptionsForm: vi.fn(),
 }))
 
 vi.mock('../src/api', () => ({
@@ -38,6 +48,9 @@ vi.mock('../src/components/AutosaveStatus', () => ({ default: () => null }))
 vi.mock('../src/components/ai/FloatingChatbot', () => ({ default: () => null }))
 vi.mock('../src/pages/auth/LoginPage', () => ({
   default: () => <h1>Login Page</h1>,
+}))
+vi.mock('../src/pages/auth/RegisterPage', () => ({
+  default: () => <h1>Register Page</h1>,
 }))
 vi.mock('../src/pages/scoring/LendingScorecard', () => ({
   default: () => <h1>Authenticated Lending Scorecard</h1>,
@@ -83,6 +96,10 @@ describe('App account menu accordions', () => {
     })
     mockPrepareAutosavesForFastLogout.mockResolvedValue(undefined)
     mockSynchronizeBuildProfileDraft.mockResolvedValue(undefined)
+    vi.stubGlobal('ResizeObserver', class {
+      observe() {}
+      disconnect() {}
+    })
     Object.defineProperty(window, 'localStorage', {
       value: createStorageMock(),
       configurable: true,
@@ -91,6 +108,23 @@ describe('App account menu accordions', () => {
 
   afterEach(() => {
     cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([
+    ['/login', 'Login Page'],
+    ['/register', 'Register Page'],
+  ])('does not request Android navigation ads on %s', async (path, heading) => {
+    platform.value = 'android'
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    await screen.findByRole('heading', { name: heading })
+    expect(mockMountNavigationBanner).not.toHaveBeenCalled()
+    expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
   })
 
   it('collapses Administration and Profile while keeping Sign Out visible', async () => {

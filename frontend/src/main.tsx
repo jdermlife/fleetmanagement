@@ -10,7 +10,6 @@ import App from './App'
 import { APP_CONFIG } from './config'
 import { DISTRIBUTION_CHANNEL } from './billingDistribution'
 import { initializeNativeGoogleSignIn } from './googleAuth'
-import { initializeNativeAds } from './nativeAds'
 import { flushActiveAutosaves } from './autosave/useAutosaveDraft'
 import { consumeNativePendingRoute } from './native/nativeExperience'
 import './index.css'
@@ -93,11 +92,3 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     )
     : appNode,
 )
-
-if (Capacitor.getPlatform() === 'android') {
-  requestAnimationFrame(() => {
-    void initializeNativeAds().catch((error) => {
-      console.error('[AdMob] Native initialization failed:', error)
-    })
-  })
-}
