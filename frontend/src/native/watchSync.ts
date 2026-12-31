@@ -1,5 +1,4 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
-import { indexNativeSpotlightItem } from './nativeExperience';
 
 export interface WatchSnapshot {
   updatedAt: string;
@@ -112,15 +111,63 @@ interface WatchSyncPlugin {
   }>;
 }
 
-const nativeWatchSync = registerPlugin<WatchSyncPlugin>('WatchSync');
+interface AndroidWatchSyncPlugin {
+  setAccount(options: { userId: string | null }): Promise<void>;
+  updateSnapshot(options: {
+    userId: string;
+    snapshot: WatchSnapshot;
+  }): Promise<{ saved: boolean; sent: boolean }>;
+}
+
+let androidUserId: string | null = null;
+let pendingAndroidSync: Promise<unknown> = Promise.resolve();
+let androidWatchSync: AndroidWatchSyncPlugin | undefined;
+let nativeWatchSync: WatchSyncPlugin | undefined;
+
+function getAndroidWatchSync(): AndroidWatchSyncPlugin {
+  androidWatchSync ??= registerPlugin<AndroidWatchSyncPlugin>('WatchSync');
+  return androidWatchSync;
+}
+
+function enqueueAndroidSync<T>(operation: () => Promise<T>): Promise<T> {
+  const result = pendingAndroidSync.then(operation);
+  pendingAndroidSync = result.catch((error: unknown) => {
+    console.error('[WatchSync] Android synchronization failed', error);
+  });
+  return result;
+}
+
+export function setAndroidWatchAccount(userId: number | null): void {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
+
+  androidUserId = userId === null ? null : String(userId);
+  const accountId = androidUserId;
+  void enqueueAndroidSync(() =>
+    getAndroidWatchSync().setAccount({ userId: accountId }),
+  );
+}
 
 export const WatchSync: WatchSyncPlugin = {
   async updateSnapshot(options) {
     if (!Capacitor.isNativePlatform()) {
       return { saved: false, sent: false };
     }
+    if (Capacitor.getPlatform() === 'android') {
+      const userId = androidUserId;
+      if (userId === null) {
+        const error = new Error('Sign in before publishing watch data.');
+        console.error('[WatchSync]', error);
+        throw error;
+      }
+      return enqueueAndroidSync(() =>
+        getAndroidWatchSync().updateSnapshot({ ...options, userId }),
+      );
+    }
+
+    nativeWatchSync ??= registerPlugin<WatchSyncPlugin>('WatchSync');
     const result = await nativeWatchSync.updateSnapshot(options);
     if (Capacitor.getPlatform() === 'ios') {
+      const { indexNativeSpotlightItem } = await import('./nativeExperience');
       const entries = [
         {
           identifier: 'financial-health-dashboard',

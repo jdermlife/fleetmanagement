@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const watchAccount = vi.hoisted(() => vi.fn())
+vi.mock('../src/native/watchSync', () => ({ setAndroidWatchAccount: watchAccount }))
+
 const clients: Array<{
   get: ReturnType<typeof vi.fn>
   post: ReturnType<typeof vi.fn>
@@ -133,6 +136,7 @@ describe('loginWithApple', () => {
 
     await apiModule.login({ username: 'fallback-user', password: 'not-a-real-password' })
 
+    expect(watchAccount).toHaveBeenLastCalledWith(11)
     expect(healthCheckClient.get).not.toHaveBeenCalled()
     expect(authClient.post).toHaveBeenCalledWith('/api/auth/login', {
       username: 'fallback-user',
@@ -142,6 +146,33 @@ describe('loginWithApple', () => {
       timeout: 30000,
       _loginProviderAttempt: true,
     })
+  })
+
+  it('clears the companion watch account when the local session ends', async () => {
+    const apiModule = await import('../src/api')
+    apiModule.setAuthToken('access-token')
+    watchAccount.mockClear()
+
+    await apiModule.logout()
+
+    expect(watchAccount).toHaveBeenCalledExactlyOnceWith(null)
+    expect(apiModule.getAuthToken()).toBeNull()
+  })
+
+  it('does not rebind the watch when a previous user request completes after logout', async () => {
+    const apiModule = await import('../src/api')
+    apiModule.setAuthToken('access-token')
+    let finishRequest!: (response: { data: { user: { id: number } } }) => void
+    clients[1].get.mockImplementationOnce(() => new Promise((resolve) => {
+      finishRequest = resolve
+    }))
+    const pendingUser = apiModule.fetchCurrentUser()
+    await apiModule.logout()
+    watchAccount.mockClear()
+    finishRequest({ data: { user: { id: 7 } } })
+
+    await expect(pendingUser).rejects.toThrow('The session changed')
+    expect(watchAccount).not.toHaveBeenCalled()
   })
 
   it('caches only the working login provider URL after fast failover', async () => {

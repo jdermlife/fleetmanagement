@@ -88,6 +88,36 @@ Native project locations:
 - Android: `frontend/android`
 - iOS: `frontend/ios`
 
+### Android Phone and Wear OS Synchronization
+
+The phone (`android/app/build.gradle`) and watch (`android/wear/build.gradle`)
+already include `com.google.android.gms:play-services-wearable:20.0.1`. Install both
+apps on a paired Android phone and Wear OS watch with Google Play services. Both
+apps must have the same application ID and signing certificate (including for
+debug builds). The companion watch follows the phone's signed-in FILSCORE account;
+it does not independently sign in or compare the devices' Google accounts.
+
+Financial workflows automatically push updates through the Wearable Data Layer.
+The phone merges partial updates into an account-scoped full snapshot. The watch
+listens in the background and loads the latest Data Layer snapshot when opened.
+Signing out or switching accounts publishes a reset so previous account values
+are not retained. Updates queue through the Data Layer while disconnected; a
+successful publish means queued, not confirmed watch delivery. Offline watches
+retain their last snapshot until they reconnect, including after a phone logout.
+Publish failures are logged and the saved snapshot is retried when the phone app
+resumes. This does not fetch new server data while the phone app is closed.
+
+After syncing Capacitor assets, use **Sync Project with Gradle Files** in Android
+Studio, or from `frontend\android` on Windows run:
+
+```powershell
+.\gradlew.bat :app:assembleDebug :wear:assembleDebug :app:testDebugUnitTest
+```
+
+On paired devices, verify automatic updates with the watch open and closed,
+disconnect/reconnect synchronization, watch relaunch, and logout/account switching
+without retaining another account's scores.
+
 ### Native iOS Dashboard
 
 The iPhone app opens to a SwiftUI dashboard before the Capacitor application. Face ID

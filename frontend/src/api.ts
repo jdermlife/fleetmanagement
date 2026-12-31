@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 
 import { clearAutosaveDraftsForToken } from './autosave/draftStorage'
 import { APP_CONFIG } from './config'
+import { setAndroidWatchAccount } from './native/watchSync'
 
 const AUTH_TOKEN_STORAGE_KEY = 'auth_token'
 const REFRESH_TOKEN_STORAGE_KEY = 'refresh_token'
@@ -201,6 +202,7 @@ function clearCachedAuthState() {
 
 function storeCurrentUser(user: AuthUser): AuthUser {
   currentUserCache = user
+  setAndroidWatchAccount(user.id)
 
   if (typeof window !== 'undefined' && authToken) {
     window.sessionStorage.setItem(CURRENT_USER_SESSION_STORAGE_KEY, JSON.stringify({
@@ -232,7 +234,7 @@ function restoreCurrentUserFromSession(accessToken: string): void {
       return
     }
 
-    currentUserCache = normalizeAuthUser(stored.user)
+    storeCurrentUser(normalizeAuthUser(stored.user))
   } catch {
     clearCachedAuthState()
   }
@@ -262,6 +264,7 @@ function syncStoredSession(
   } else {
     delete api.defaults.headers.common['Authorization']
     clearCachedAuthState()
+    setAndroidWatchAccount(null)
   }
 
   if (typeof window !== 'undefined') {
@@ -316,6 +319,8 @@ if (typeof window !== 'undefined' && typeof localStorage?.getItem === 'function'
     } else {
       clearCachedAuthState()
     }
+  } else {
+    setAndroidWatchAccount(null)
   }
 }
 
@@ -863,18 +868,22 @@ export async function fetchCurrentUser(): Promise<LoginResponse['user']> {
     return currentUserRequest
   }
 
-  currentUserRequest = api
+  const request: Promise<AuthUser> = api
     .get<{
       user: Record<string, unknown>
     }>('/api/auth/me')
     .then((response) => {
+      if (currentUserRequest !== request) {
+        throw new Error('The session changed while loading the current user.')
+      }
       return storeCurrentUser(normalizeAuthUser(response.data.user))
     })
     .finally(() => {
-      currentUserRequest = null
+      if (currentUserRequest === request) currentUserRequest = null
     })
 
-  return currentUserRequest
+  currentUserRequest = request
+  return request
 }
 
 export async function updateAccountPreferences(payload: {

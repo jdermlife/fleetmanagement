@@ -30,7 +30,7 @@
                 <data
                     android:scheme="wear"
                     android:host="*"
-                    android:pathPrefix="/financial-health/snapshot" />
+                    android:path="/financial-health/snapshot" />
             </intent-filter>
         </service>
     </application>
