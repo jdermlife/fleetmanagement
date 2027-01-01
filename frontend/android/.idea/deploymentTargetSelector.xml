@@ -4,22 +4,22 @@
     <selectionStates>
       <SelectionState runConfigName="app">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-31T06:18:54.338495500Z">
+        <DropdownSelection timestamp="2027-01-01T06:17:23.582958900Z">
           <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=RFGLA2BZANF" />
-            </handle>
+            <template>
+              <DeviceId pluginId="FirebaseDirectAccess" type="TEMPLATE" identifier="model_id=SC-51C/36" />
+            </template>
           </Target>
         </DropdownSelection>
         <DialogSelection />
       </SelectionState>
       <SelectionState runConfigName="wear">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2027-01-01T03:10:32.396197800Z">
+        <DropdownSelection timestamp="2027-01-01T05:41:04.409004300Z">
           <Target type="DEFAULT_BOOT">
-            <handle>
-              <DeviceId pluginId="Wireless" identifier="serviceName=adb-RFGLA2BZANF-ebza0L" />
-            </handle>
+            <template>
+              <DeviceId pluginId="FirebaseDirectAccess" type="TEMPLATE" identifier="model_id=SC-51C/36" />
+            </template>
           </Target>
         </DropdownSelection>
         <DialogSelection />

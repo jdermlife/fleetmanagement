@@ -1,5 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { createRef } from 'react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -16,19 +16,15 @@ vi.mock('@capacitor/core', () => ({
 }))
 vi.mock('../src/nativeAds', () => ({ mountAndroidNavigationBanner: mocks.mount }))
 
-import AndroidNavigationAd from '../src/components/AndroidNavigationAd'
+import AndroidNavigationAd, { BANNER_GAP } from '../src/components/AndroidNavigationAd'
 
 describe('navigation banner layout', () => {
-  let resize: () => void
-  let navigationHeight: number
-  let navigationWidth: number
-
   function Layout({ enabled = true }: { enabled?: boolean }) {
-    const ref = createRef<HTMLElement>()
+    const [height, setHeight] = useState(0)
     return (
       <>
-        <header ref={ref}>Navigation</header>
-        <AndroidNavigationAd navigationRef={ref} enabled={enabled} />
+        <AndroidNavigationAd enabled={enabled} height={height} onHeightChange={setHeight} />
+        <header style={height > 0 ? { top: `calc(${height + BANNER_GAP * 2}px + env(safe-area-inset-top))` } : undefined}>Navigation</header>
         <main>Financial data</main>
       </>
     )
@@ -38,17 +34,7 @@ describe('navigation banner layout', () => {
     vi.clearAllMocks()
     mocks.platform = 'android'
     mocks.mount.mockReturnValue(mocks.remove)
-    navigationHeight = 140
-    navigationWidth = 390
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
-      top: 0, bottom: navigationHeight, left: 0, right: navigationWidth,
-      height: navigationHeight, width: navigationWidth, x: 0, y: 0, toJSON: () => ({}),
-    }))
-    vi.stubGlobal('ResizeObserver', class {
-      constructor(callback: () => void) { resize = callback }
-      observe() {}
-      disconnect() {}
-    })
+    vi.stubGlobal('innerWidth', 390)
   })
 
   afterEach(() => {
@@ -56,22 +42,23 @@ describe('navigation banner layout', () => {
     vi.unstubAllGlobals()
   })
 
-  it('reserves the reported native ad height below navigation and repositions on resize', () => {
+  it('reserves space above navigation and repositions on width changes', () => {
     render(<Layout />)
-    expect(mocks.mount).toHaveBeenLastCalledWith(148, expect.any(Function))
+    expect(mocks.mount).toHaveBeenLastCalledWith(8, expect.any(Function))
     expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
     act(() => mocks.mount.mock.calls.at(-1)![1](60))
     const slot = screen.getByRole('complementary', { name: 'Advertisement' })
     expect(slot.style.height).toBe('76px')
-    expect(slot.style.top).toBe('calc(140px + env(safe-area-inset-top))')
-    expect(slot.nextElementSibling?.textContent).toBe('Financial data')
+    const navigation = screen.getByRole('banner')
+    expect(slot.nextElementSibling).toBe(navigation)
+    expect(navigation.style.top).toBe('calc(76px + env(safe-area-inset-top))')
 
-    navigationHeight = 96
-    navigationWidth = 800
-    act(() => resize())
+    vi.stubGlobal('innerWidth', 800)
+    act(() => window.dispatchEvent(new Event('resize')))
     expect(mocks.remove).toHaveBeenCalled()
-    expect(mocks.mount).toHaveBeenLastCalledWith(104, expect.any(Function))
+    expect(mocks.mount).toHaveBeenLastCalledWith(8, expect.any(Function))
     expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
+    expect(navigation.style.top).toBe('')
   })
 
   it('removes the banner and reserved space when the placement is disabled', () => {
@@ -80,6 +67,7 @@ describe('navigation banner layout', () => {
     view.rerender(<Layout enabled={false} />)
     expect(mocks.remove).toHaveBeenCalled()
     expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
+    expect(screen.getByRole('banner').style.top).toBe('')
   })
 
   it.each(['ios', 'web'])('does not mount an ad or reserve space on %s', (platform) => {

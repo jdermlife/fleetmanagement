@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { Routes, Route, Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { fetchCurrentUser, getAuthToken, getMyStoreEntitlements, getMySubscription, logout, type LoginResponse } from './api'
@@ -17,7 +17,7 @@ import AccessRedirectAlert, {
 } from './components/auth/AccessRedirectAlert'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import AutosaveStatus from './components/AutosaveStatus'
-import AndroidNavigationAd from './components/AndroidNavigationAd'
+import AndroidNavigationAd, { BANNER_GAP } from './components/AndroidNavigationAd'
 import FloatingChatbot from './components/ai/FloatingChatbot'
 import { synchronizeBuildProfileDraft } from './autosave/buildProfileSync'
 import { prepareAutosavesForFastLogout } from './autosave/useAutosaveDraft'
@@ -677,7 +677,7 @@ const isLandingRoute = location.pathname === '/'
 const isPaymentSuccessRoute = ['/payment-success', '/payment/success', '/payment/cancel'].includes(location.pathname)
 const shouldShowBackButton = !['/', '/dashboard', '/lending-scorecard', '/login'].includes(location.pathname)
 const isSignedIn = authReady && Boolean(currentUser)
-const navigationRef = useRef<HTMLElement>(null)
+const [bannerHeight, setBannerHeight] = useState(0)
 
   useEffect(() => {
     const token = getAuthToken()
@@ -798,9 +798,14 @@ const navigationRef = useRef<HTMLElement>(null)
 
   return (
     <div className="app-shell">
+      <AndroidNavigationAd
+        enabled={!isAuthPath(location.pathname) && !isLandingRoute && !menuOpen}
+        height={bannerHeight}
+        onHeightChange={setBannerHeight}
+      />
       {/* TOP NAVIGATION */}
       {!isLoginRoute && !isLandingRoute ? (
-      <header className="sidebar" ref={navigationRef}>
+      <header className="sidebar" style={bannerHeight > 0 ? { top: `calc(${bannerHeight + BANNER_GAP * 2}px + env(safe-area-inset-top))` } : undefined}>
         <div className="app-topbar-row">
           {/* BRAND */}
           <div className="app-brand-block">
@@ -1280,10 +1285,6 @@ const navigationRef = useRef<HTMLElement>(null)
 
 </header>
       ) : null}
-      <AndroidNavigationAd
-        navigationRef={navigationRef}
-        enabled={!isAuthPath(location.pathname) && !isLandingRoute && !menuOpen}
-      />
   {/* PAGE CONTENT */}
       <main className={`content${isLoginRoute ? ' content-login' : ''}${isLandingRoute ? ' content-landing' : ''}`}>
         <Suspense fallback={<div className="card">Loading page...</div>}>

@@ -306,13 +306,10 @@ textarea {
 
 .android-navigation-ad {
   position: sticky;
+  top: env(safe-area-inset-top);
   flex-shrink: 0;
   z-index: 9998;
   background: var(--background);
-}
-
-.app-shell:has(> .android-navigation-ad) > .sidebar {
-  top: env(safe-area-inset-top);
 }
 
 /* ========================

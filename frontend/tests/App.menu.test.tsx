@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -125,6 +125,30 @@ describe('App account menu accordions', () => {
     await screen.findByRole('heading', { name: heading })
     expect(mockMountNavigationBanner).not.toHaveBeenCalled()
     expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
+  })
+
+  it('places the Android banner above the app title and hides it when the menu opens', async () => {
+    platform.value = 'android'
+    const removeBanner = vi.fn()
+    mockMountNavigationBanner.mockReturnValue(removeBanner)
+    render(
+      <MemoryRouter initialEntries={['/menu-test']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(mockMountNavigationBanner).toHaveBeenCalledWith(8, expect.any(Function))
+    act(() => mockMountNavigationBanner.mock.calls.at(-1)![1](60))
+    const ad = screen.getByRole('complementary', { name: 'Advertisement' })
+    const header = screen.getByRole('banner')
+    expect(ad.nextElementSibling).toBe(header)
+    expect(header.style.top).toBe('calc(76px + env(safe-area-inset-top))')
+    expect(screen.getByRole('heading', { name: 'FINANCIAL HEALTH' })).toBeTruthy()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Toggle account and application menu' }))
+    expect(removeBanner).toHaveBeenCalled()
+    expect(screen.queryByRole('complementary', { name: 'Advertisement' })).toBeNull()
+    expect(header.style.top).toBe('')
   })
 
   it('collapses Administration and Profile while keeping Sign Out visible', async () => {
