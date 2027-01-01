@@ -15,10 +15,10 @@
       </SelectionState>
       <SelectionState runConfigName="wear">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2026-12-31T06:42:01.732649900Z">
+        <DropdownSelection timestamp="2027-01-01T03:10:32.396197800Z">
           <Target type="DEFAULT_BOOT">
             <handle>
-              <DeviceId pluginId="PhysicalDevice" identifier="serial=RFGLA2BZANF" />
+              <DeviceId pluginId="Wireless" identifier="serviceName=adb-RFGLA2BZANF-ebza0L" />
             </handle>
           </Target>
         </DropdownSelection>
