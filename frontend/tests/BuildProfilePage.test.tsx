@@ -860,7 +860,7 @@ describe('BuildProfilePage', () => {
     expect(screen.getByLabelText('Age').getAttribute('value')).toBe(String(expectedAge))
     expect(screen.getByLabelText('Age').getAttribute('readonly')).not.toBeNull()
     expect(screen.getByText('30% complete')).toBeTruthy()
-    expect(screen.getByLabelText('5% profile completion')).toBeTruthy()
+    expect(screen.getByRole('progressbar', { name: 'Profile completion' })).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: /Actual \/ Current Financial Position/ }))
     await user.selectOptions(screen.getByRole('combobox', { name: 'Long Term Financial Goal' }), 'Build Emergency Fund')
