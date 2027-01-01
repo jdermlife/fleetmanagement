@@ -1,10 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { mockApiGet, mockFetchAllLoanApplications, mockImportLoanApplications } = vi.hoisted(() => ({
+const { mockApiGet, mockFetchAllLoanApplications, mockImportLoanApplications, mockOpenAndroidDatePicker } = vi.hoisted(() => ({
   mockApiGet: vi.fn(),
   mockFetchAllLoanApplications: vi.fn(),
   mockImportLoanApplications: vi.fn(),
+  mockOpenAndroidDatePicker: vi.fn(),
+}))
+
+vi.mock('../src/native/androidDatePicker', () => ({
+  openAndroidDatePicker: mockOpenAndroidDatePicker,
 }))
 
 vi.mock('react-router-dom', () => ({
@@ -46,10 +51,25 @@ describe('LoanRepository upload overlay', () => {
     mockApiGet.mockReset()
     mockApiGet.mockResolvedValue(emptyRepositoryResponse)
     mockImportLoanApplications.mockReset()
+    mockOpenAndroidDatePicker.mockReturnValue(false)
   })
 
   afterEach(() => {
     cleanup()
+  })
+
+  it('uses the Android wheel picker from the repository calendar button', async () => {
+    mockOpenAndroidDatePicker.mockReturnValue(true)
+    render(<LoanRepository />)
+    await waitFor(() => expect(mockApiGet).toHaveBeenCalledOnce())
+    const input = screen.getByLabelText('Date From')
+    const showCalendar = vi.fn()
+    Object.defineProperty(input, 'showPicker', { value: showCalendar })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open date from calendar' }))
+
+    expect(mockOpenAndroidDatePicker).toHaveBeenCalledWith(input)
+    expect(showCalendar).not.toHaveBeenCalled()
   })
 
   it('keeps the upload overlay visible through import and repository refresh', async () => {

@@ -1,5 +1,6 @@
 package com.quantech.filscore;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.format.DateFormat;
 import android.view.Gravity;
@@ -17,6 +18,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import java.text.DateFormatSymbols;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 @CapacitorPlugin(name = "AndroidDatePicker")
 public class AndroidDatePickerPlugin extends Plugin {
@@ -24,7 +26,16 @@ public class AndroidDatePickerPlugin extends Plugin {
 
     @PluginMethod
     public void pick(PluginCall call) {
-        getActivity().runOnUiThread(() -> {
+        Activity activity = getActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            call.reject("The Android date picker activity is unavailable");
+            return;
+        }
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                call.reject("The Android date picker activity is unavailable");
+                return;
+            }
             if (activeDialog != null) {
                 call.reject("A date picker is already open");
                 return;
@@ -54,7 +65,7 @@ public class AndroidDatePickerPlugin extends Plugin {
             throw new IllegalArgumentException("The minimum date exceeds the maximum date");
         }
 
-        Calendar today = Calendar.getInstance();
+        Calendar today = new GregorianCalendar();
         SpinnerDateValue initial = value.isEmpty()
                 ? new SpinnerDateValue(today.get(Calendar.YEAR), today.get(Calendar.MONTH) + 1,
                         monthOnly ? 1 : today.get(Calendar.DAY_OF_MONTH))
@@ -170,8 +181,9 @@ public class AndroidDatePickerPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
-        if (activeDialog != null) {
-            getActivity().runOnUiThread(() -> {
+        Activity activity = getActivity();
+        if (activeDialog != null && activity != null) {
+            activity.runOnUiThread(() -> {
                 if (activeDialog != null) activeDialog.dismiss();
             });
         }
