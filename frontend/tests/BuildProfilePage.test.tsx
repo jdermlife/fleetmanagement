@@ -312,8 +312,6 @@ describe('BuildProfilePage', () => {
     expect(stepTwo.textContent).toBe('2')
     expect(stepTwo.classList.contains('build-profile-workflow-step-incomplete')).toBe(true)
 
-    await user.type(screen.getByLabelText('Government ID Number (Optional)'), 'ID-123')
-    await user.type(screen.getByLabelText('Place of Birth (Optional)'), 'Manila')
     await user.selectOptions(screen.getByLabelText('Gender'), 'Female')
     await user.type(screen.getByLabelText('Number of Dependents'), '0')
     await user.selectOptions(screen.getByLabelText('Civil Status'), 'Single')
@@ -339,17 +337,24 @@ describe('BuildProfilePage', () => {
     expect(email.getAttribute('aria-invalid')).toBe('false')
   })
 
-  it('does not require Optional-labeled controls for Step 1 completion', async () => {
+  it('hides optional identity and vehicle fields and excludes them from Step 1 completion', async () => {
     const user = userEvent.setup()
     render(<BuildProfilePage />)
 
     const optionalDateOfBirth = screen.getByLabelText('Date of Birth (Optional)')
-    const optionalGovernmentId = screen.getByLabelText('Government ID Number (Optional)')
-    const vehicleCount = screen.getByLabelText('Number of Vehicles Owned') as HTMLInputElement
+    const hiddenFields = [
+      'Government ID Number (Optional)',
+      'Place of Birth (Optional)',
+      'TIN Number(Optional)',
+      'SSS / GSIS Number (Optional)',
+      'Other Government ID Type (Optional)',
+      'Other Government ID Number (Optional)',
+      'ID Issue Date (Optional)',
+      'ID Expiry Date (Optional)',
+      'Number of Vehicles Owned',
+    ]
     expect(optionalDateOfBirth.getAttribute('aria-invalid')).toBe('false')
-    expect(optionalGovernmentId.getAttribute('aria-invalid')).toBe('false')
-    expect(vehicleCount.disabled).toBe(true)
-    expect((screen.getByRole('checkbox', { name: /Not Applicable: Number of Vehicles Owned/ }) as HTMLInputElement).checked).toBe(true)
+    hiddenFields.forEach((label) => expect(screen.queryByLabelText(label)).toBeNull())
 
     await user.type(screen.getByLabelText('Full Name'), 'Jordan Santos')
     await user.type(screen.getByLabelText('Email Address'), 'jordan@example.com')
@@ -364,27 +369,6 @@ describe('BuildProfilePage', () => {
 
     expect(screen.getByRole('button', { name: /Step 1: Tell Us About Yourself, 100% information provided/ })).toBeTruthy()
     expect((optionalDateOfBirth as HTMLInputElement).value).toBe('')
-    expect((optionalGovernmentId as HTMLInputElement).value).toBe('')
-  })
-
-  it('lets users replace a default Not Applicable choice with their actual information', async () => {
-    const user = userEvent.setup()
-    render(<BuildProfilePage />)
-
-    const governmentId = screen.getByLabelText('Government ID Number (Optional)') as HTMLInputElement
-    const notApplicable = screen.getByRole('checkbox', { name: /Not Applicable: Government ID Number/ }) as HTMLInputElement
-    expect(notApplicable.checked).toBe(true)
-    expect(governmentId.disabled).toBe(true)
-
-    await user.click(notApplicable)
-    expect(governmentId.disabled).toBe(false)
-    await user.type(governmentId, 'ID-123')
-
-    await waitFor(() => {
-      const savedProfile = JSON.parse(window.localStorage.getItem('fms:build-profile') ?? '{}')
-      expect(savedProfile.values.governmentId).toBe('ID-123')
-      expect(savedProfile.notApplicableFields).not.toContain('governmentId')
-    })
   })
 
   it('automatically publishes input changes for the other workflow forms', async () => {
@@ -818,7 +802,6 @@ describe('BuildProfilePage', () => {
     const user = userEvent.setup()
     render(<BuildProfilePage />)
 
-    expect(screen.getByLabelText('Government ID Number (Optional)')).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /Spouse and Dependents/ }))
     expect(screen.getByRole('heading', { name: 'Step 2: Spouse and Dependents' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Add Dependent' })).toBeTruthy()
@@ -889,17 +872,9 @@ describe('BuildProfilePage', () => {
     expect(screen.getByRole('option', { name: 'Divorced' })).toBeTruthy()
     expect(screen.getByRole('option', { name: 'Legally Separated' })).toBeTruthy()
     expect(screen.queryByRole('option', { name: 'Widow' })).toBeNull()
-    expect(screen.getByLabelText('Government ID Number (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('Place of Birth (Optional)')).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Gender' })).toBeTruthy()
     expect(screen.getByLabelText('Number of Dependents')).toBeTruthy()
     expect(screen.getByLabelText('Home Phone Number (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('TIN Number(Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('SSS / GSIS Number (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('Other Government ID Type (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('Other Government ID Number (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('ID Issue Date (Optional)')).toBeTruthy()
-    expect(screen.getByLabelText('ID Expiry Date (Optional)')).toBeTruthy()
     expect(screen.getByLabelText('Permanent Address (Optional)')).toBeTruthy()
     expect(screen.getByLabelText('Mailing Address(Optional)')).toBeTruthy()
     expect(screen.getByLabelText('Length of Stay at Present Address')).toBeTruthy()
@@ -907,7 +882,15 @@ describe('BuildProfilePage', () => {
     expect(screen.getByRole('option', { name: 'Living with Relative' })).toBeTruthy()
     expect(screen.getByRole('combobox', { name: 'Educational Attainment' })).toBeTruthy()
     expect(screen.getByRole('option', { name: 'College Degree' })).toBeTruthy()
-    expect(screen.getByLabelText('Number of Vehicles Owned')).toBeTruthy()
+    expect(screen.queryByLabelText('Government ID Number (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('Place of Birth (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('TIN Number(Optional)')).toBeNull()
+    expect(screen.queryByLabelText('SSS / GSIS Number (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('Other Government ID Type (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('Other Government ID Number (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('ID Issue Date (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('ID Expiry Date (Optional)')).toBeNull()
+    expect(screen.queryByLabelText('Number of Vehicles Owned')).toBeNull()
   })
 
   it('copies the complete Lending Scorecard source of income and Credit Values content into Step 3', async () => {

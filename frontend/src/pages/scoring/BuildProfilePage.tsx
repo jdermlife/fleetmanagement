@@ -158,14 +158,13 @@ type Dependent = {
 type FieldDefinition = {
   key: string
   label: string
-  optional?: boolean
   type?: 'date' | 'email' | 'number' | 'select' | 'tel' | 'text'
   options?: string[]
   readOnly?: boolean
   wide?: boolean
 }
 
-const isOptionalField = (field: { label: string; optional?: boolean }): boolean => Boolean(field.optional) || /\boptional\b/i.test(field.label)
+const isOptionalField = (field: { label: string }): boolean => /\boptional\b/i.test(field.label)
 const DEFAULT_NOT_APPLICABLE_FIELDS = [
   'governmentId',
   'placeOfBirth',
@@ -227,26 +226,17 @@ const STEP_FIELDS: Record<Exclude<ProfileStep, 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 
     { key: 'mobileNumber', label: 'Mobile Number', type: 'tel' },
     { key: 'dateOfBirth', label: 'Date of Birth (Optional)', type: 'date' },
     { key: 'age', label: 'Age', type: 'number', readOnly: true },
-    { key: 'governmentId', label: 'Government ID Number (Optional)' },
-    { key: 'placeOfBirth', label: 'Place of Birth (Optional)' },
     { key: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Prefer not to say'] },
     { key: 'dependents', label: 'Number of Dependents', type: 'number' },
     { key: 'citizenship', label: 'Citizenship', type: 'select', options: ['Filipino', 'American', 'Australian', 'British', 'Canadian', 'Chinese', 'Indian', 'Indonesian', 'Japanese', 'Korean', 'Malaysian', 'Singaporean', 'Thai', 'Vietnamese', 'Dual Citizen', 'Other'] },
     { key: 'civilStatus', label: 'Civil Status', type: 'select', options: ['Single', 'Married', 'Divorced', 'Legally Separated'] },
     { key: 'homePhoneNumber', label: 'Home Phone Number (Optional)', type: 'tel' },
-    { key: 'tin', label: 'TIN Number(Optional)' },
-    { key: 'sssGsis', label: 'SSS / GSIS Number (Optional)' },
-    { key: 'otherGovernmentId', label: 'Other Government ID Type (Optional)' },
-    { key: 'otherGovernmentIdNumber', label: 'Other Government ID Number (Optional)' },
-    { key: 'idIssueDate', label: 'ID Issue Date (Optional)', type: 'date' },
-    { key: 'idExpiryDate', label: 'ID Expiry Date (Optional)', type: 'date' },
     { key: 'address', label: 'Present Address (Optional)', wide: true },
     { key: 'permanentAddress', label: 'Permanent Address (Optional)', wide: true },
     { key: 'mailingAddress', label: 'Mailing Address(Optional)', wide: true },
     { key: 'lengthOfStay', label: 'Length of Stay at Present Address' },
     { key: 'homeOwnership', label: 'Home Ownership', type: 'select', options: ['Own', 'Mortgaged', 'Renting', 'Living with Relative'] },
     { key: 'education', label: 'Educational Attainment', type: 'select', options: ['PHD', 'PostGraduate', 'College Degree', 'HighSchool'] },
-    { key: 'numberOfVehiclesOwned', label: 'Number of Vehicles Owned', type: 'number', optional: true },
   ],
   2: [],
 }
@@ -1375,12 +1365,6 @@ export default function BuildProfilePage() {
       dependents: Array.from({ length: Math.max(0, Number(value) || 0) }, (_, index) => current.dependents[index] ?? createDependent()),
     } : {}),
   }))
-  const updateNotApplicable = (key: string, isNotApplicable: boolean) => setProfile((current) => ({
-    ...current,
-    notApplicableFields: isNotApplicable
-      ? [...new Set([...current.notApplicableFields, key])]
-      : current.notApplicableFields.filter((fieldKey) => fieldKey !== key),
-  }))
   const updateDesiredWealthValue = (entryId: string, value: string) => setProfile((current) => ({
     ...current,
     values: {
@@ -1662,31 +1646,17 @@ export default function BuildProfilePage() {
 
   const renderField = (field: FieldDefinition) => {
     const required = !isOptionalField(field) && !field.readOnly
-    const supportsNotApplicable = NOT_APPLICABLE_FIELD_KEYS.has(field.key)
-    const notApplicable = profile.notApplicableFields.includes(field.key)
-    const control = field.type === 'select' ? (
-      <select aria-invalid={required && !notApplicable ? !isCompletedFieldValue(profile.values[field.key], field.type) : false} value={notApplicable ? '' : profile.values[field.key] ?? ''} disabled={notApplicable} onChange={(event) => updateValue(field.key, event.target.value)}>
-        <option value="">Select {field.label.toLowerCase()}</option>
-        {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
-      </select>
-    ) : (
-      <input type={field.type ?? 'text'} min={field.type === 'number' ? '0' : undefined} value={notApplicable ? '' : profile.values[field.key] ?? ''} readOnly={field.readOnly || notApplicable} aria-readonly={field.readOnly || notApplicable || undefined} disabled={notApplicable} aria-invalid={required && !notApplicable ? !isCompletedFieldValue(profile.values[field.key], field.type) : false} onChange={(event) => updateValue(field.key, event.target.value)} />
-    )
-    if (supportsNotApplicable) {
-      return (
-        <div key={field.key} className={`build-profile-field${field.wide ? ' build-profile-field-wide' : ''}`}>
-          <label>{field.label}{control}</label>
-          <label className="build-profile-not-applicable">
-            <input type="checkbox" checked={notApplicable} onChange={(event) => updateNotApplicable(field.key, event.target.checked)} />
-            Not Applicable: {field.label}
-          </label>
-        </div>
-      )
-    }
     return (
       <label key={field.key} className={field.wide ? 'build-profile-field-wide' : undefined}>
         {field.label}
-        {control}
+        {field.type === 'select' ? (
+          <select aria-invalid={required ? !isCompletedFieldValue(profile.values[field.key], field.type) : false} value={profile.values[field.key] ?? ''} onChange={(event) => updateValue(field.key, event.target.value)}>
+            <option value="">Select {field.label.toLowerCase()}</option>
+            {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        ) : (
+          <input type={field.type ?? 'text'} min={field.type === 'number' ? '0' : undefined} value={profile.values[field.key] ?? ''} readOnly={field.readOnly} aria-readonly={field.readOnly || undefined} aria-invalid={required ? !isCompletedFieldValue(profile.values[field.key], field.type) : false} onChange={(event) => updateValue(field.key, event.target.value)} />
+        )}
       </label>
     )
   }

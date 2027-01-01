@@ -10671,27 +10671,6 @@ th { color: var(--dark-gold); }
   margin-top: 20px;
 }
 
-.build-profile-field {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  min-width: 0;
-}
-
-.build-profile-form-grid .build-profile-not-applicable {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.build-profile-form-grid .build-profile-not-applicable input {
-  width: auto;
-  min-height: auto;
-  margin: 0;
-}
-
 .build-profile-form-grid label,
 .build-profile-goal-card label {
   display: grid;
