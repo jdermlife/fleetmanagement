@@ -21,6 +21,7 @@ public class MainActivity extends BridgeActivity
         @Override
         protected void onCreate(Bundle savedInstanceState) {
                 registerPlugin(WatchSyncPlugin.class);
+                registerPlugin(AndroidDatePickerPlugin.class);
                 EdgeToEdge.enable(this);
                 super.onCreate(savedInstanceState);
         }

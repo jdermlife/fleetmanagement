@@ -179,6 +179,20 @@ menu is open. Navigation resizing and screen rotation reposition the banner.
 Ads are requested only after consent permits them. Advertising is not enabled on
 web or iOS. Rebuild and sync the Android assets before publishing this change.
 
+### Android Date Entry
+
+In the native Android phone app, all HTML date and month fields open a native
+spinner/wheel dialog instead of a calendar. This also covers dynamically added
+form rows and the Loan Repository date-picker buttons. Dates retain `YYYY-MM-DD`
+format; month-only fields retain `YYYY-MM`. Minimum and maximum dates are
+respected. **OK** applies the selection, **Clear** empties the field, and
+**Cancel** or Back leaves it unchanged. Existing required-field validation and
+autosaving remain in place. Web and iOS date controls are unchanged.
+
+Rebuild the Android app after syncing web assets because this feature includes a
+registered native plugin. On a device, check birth dates, due dates, reporting
+months, leap days, and bounded date filters, including cancellation and clearing.
+
 ## Authentication
 
 Protected endpoints require a JWT token in the Authorization header:

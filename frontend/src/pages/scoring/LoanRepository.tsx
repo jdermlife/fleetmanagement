@@ -14,6 +14,7 @@ import {
 import Authorize from "../../components/auth/Authorize";
 import AuthProgressOverlay from "../../components/auth/AuthProgressOverlay";
 import { useAuthorization } from "../../hooks/useAuthorization";
+import { openAndroidDatePicker } from "../../native/androidDatePicker";
 import { createApplicationRegisterCsv, downloadApplicationRegisterCsv } from "./loanRepositoryCsv";
 
 const statusOptions: Array<"All" | WorkflowStatus> = [
@@ -129,6 +130,10 @@ function RepositoryDatePicker({
   const openCalendar = () => {
     const input = inputRef.current;
     if (!input) {
+      return;
+    }
+
+    if (openAndroidDatePicker(input)) {
       return;
     }
 

@@ -12,6 +12,7 @@ import { DISTRIBUTION_CHANNEL } from './billingDistribution'
 import { initializeNativeGoogleSignIn } from './googleAuth'
 import { flushActiveAutosaves } from './autosave/useAutosaveDraft'
 import { consumeNativePendingRoute } from './native/nativeExperience'
+import { installAndroidDatePickers } from './native/androidDatePicker'
 import './index.css'
 
 const isNativeMobileApp = Capacitor.isNativePlatform()
@@ -19,6 +20,9 @@ const isNativeMobileApp = Capacitor.isNativePlatform()
 document.documentElement.classList.toggle('native-mobile-app', isNativeMobileApp)
 document.documentElement.dataset.platform = Capacitor.getPlatform()
 document.documentElement.dataset.distributionChannel = DISTRIBUTION_CHANNEL
+
+const removeAndroidDatePickers = installAndroidDatePickers()
+if (import.meta.hot) import.meta.hot.dispose(removeAndroidDatePickers)
 
 const setupNativeMobileRuntime = async () => {
   if (!isNativeMobileApp) {
