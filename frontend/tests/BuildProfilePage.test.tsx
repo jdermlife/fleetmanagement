@@ -345,8 +345,11 @@ describe('BuildProfilePage', () => {
 
     const optionalDateOfBirth = screen.getByLabelText('Date of Birth (Optional)')
     const optionalGovernmentId = screen.getByLabelText('Government ID Number (Optional)')
+    const vehicleCount = screen.getByLabelText('Number of Vehicles Owned') as HTMLInputElement
     expect(optionalDateOfBirth.getAttribute('aria-invalid')).toBe('false')
     expect(optionalGovernmentId.getAttribute('aria-invalid')).toBe('false')
+    expect(vehicleCount.disabled).toBe(true)
+    expect((screen.getByRole('checkbox', { name: /Not Applicable: Number of Vehicles Owned/ }) as HTMLInputElement).checked).toBe(true)
 
     await user.type(screen.getByLabelText('Full Name'), 'Jordan Santos')
     await user.type(screen.getByLabelText('Email Address'), 'jordan@example.com')
@@ -358,11 +361,30 @@ describe('BuildProfilePage', () => {
     await user.type(screen.getByLabelText('Length of Stay at Present Address'), '5 years')
     await user.selectOptions(screen.getByLabelText('Home Ownership'), 'Own')
     await user.selectOptions(screen.getByLabelText('Educational Attainment'), 'College Degree')
-    await user.type(screen.getByLabelText('Number of Vehicles Owned'), '0')
 
     expect(screen.getByRole('button', { name: /Step 1: Tell Us About Yourself, 100% information provided/ })).toBeTruthy()
     expect((optionalDateOfBirth as HTMLInputElement).value).toBe('')
     expect((optionalGovernmentId as HTMLInputElement).value).toBe('')
+  })
+
+  it('lets users replace a default Not Applicable choice with their actual information', async () => {
+    const user = userEvent.setup()
+    render(<BuildProfilePage />)
+
+    const governmentId = screen.getByLabelText('Government ID Number (Optional)') as HTMLInputElement
+    const notApplicable = screen.getByRole('checkbox', { name: /Not Applicable: Government ID Number/ }) as HTMLInputElement
+    expect(notApplicable.checked).toBe(true)
+    expect(governmentId.disabled).toBe(true)
+
+    await user.click(notApplicable)
+    expect(governmentId.disabled).toBe(false)
+    await user.type(governmentId, 'ID-123')
+
+    await waitFor(() => {
+      const savedProfile = JSON.parse(window.localStorage.getItem('fms:build-profile') ?? '{}')
+      expect(savedProfile.values.governmentId).toBe('ID-123')
+      expect(savedProfile.notApplicableFields).not.toContain('governmentId')
+    })
   })
 
   it('automatically publishes input changes for the other workflow forms', async () => {
@@ -738,7 +760,24 @@ describe('BuildProfilePage', () => {
       expect(mockFetchLoanApplication).toHaveBeenCalledWith('PRO-AS6GKX')
       expect(mockUpdateLoanApplication).toHaveBeenCalledWith(
         'PRO-AS6GKX',
-        expect.objectContaining({ application_no: 'PRO-AS6GKX' }),
+        expect.objectContaining({
+          application_no: 'PRO-AS6GKX',
+          requirements: expect.objectContaining({
+            applicantPersonal: expect.objectContaining({ placeOfBirth: '' }),
+            governmentIds: expect.objectContaining({
+              tin: '',
+              sssGsisNumber: '',
+              otherGovernmentId: '',
+              idNumber: '',
+              issueDate: '',
+              expiryDate: '',
+            }),
+            otherInformation: expect.objectContaining({ numberOfVehiclesOwned: 0 }),
+            buildProfile: expect.objectContaining({
+              notApplicableFields: expect.arrayContaining(['governmentId', 'tin', 'numberOfVehiclesOwned']),
+            }),
+          }),
+        }),
       )
       expect(mockNavigate).toHaveBeenCalledWith('/lending-scorecard/filscore?applicationNo=PRO-AS6GKX')
     })
@@ -820,8 +859,8 @@ describe('BuildProfilePage', () => {
     )
     expect(screen.getByLabelText('Age').getAttribute('value')).toBe(String(expectedAge))
     expect(screen.getByLabelText('Age').getAttribute('readonly')).not.toBeNull()
-    expect(screen.getByText('27% complete')).toBeTruthy()
-    expect(screen.getByLabelText('4% profile completion')).toBeTruthy()
+    expect(screen.getByText('30% complete')).toBeTruthy()
+    expect(screen.getByLabelText('5% profile completion')).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: /Actual \/ Current Financial Position/ }))
     await user.selectOptions(screen.getByRole('combobox', { name: 'Long Term Financial Goal' }), 'Build Emergency Fund')
