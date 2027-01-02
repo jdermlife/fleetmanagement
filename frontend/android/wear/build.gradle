@@ -38,8 +38,8 @@ android {
         applicationId "com.quantech.filscore"
         minSdkVersion 36
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 20052
-        versionName "1.0.52-wear"
+        versionCode 20053
+        versionName "1.0.53-wear"
     }
 
     buildFeatures {
